@@ -1,0 +1,9 @@
+eval "$(ssh-agent -s)" &&
+ssh-add ~/.ssh/gitlab_cicd &&
+git stash &&
+git pull origin main &&
+source /home/info/.nvm/nvm.sh  &&
+nvm use default &&
+npm install -force && 
+npm run build &&  
+pm2 restart ustadia-frontend

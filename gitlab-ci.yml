@@ -1,0 +1,11 @@
+deploy-prod:
+  stage: deploy
+  before_script:
+    - mkdir -p ~/.ssh
+    - echo "$SSH_KEY" | tr -d '\r' > ~/.ssh/gitlab_cicd 
+    - chmod 600 ~/.ssh/gitlab_cicd
+  script:
+    - echo "Deployment started on $SERVER_IP as $SERVER_USER"
+    - ssh -o StrictHostKeyChecking=no -i ~/.ssh/gitlab_cicd $SERVER_USER@$SERVER_IP "cd $USTADIA_PROJECT_PATH && bash deploy-prod"
+  only:
+    - main
