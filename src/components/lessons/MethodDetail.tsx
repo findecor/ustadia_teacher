@@ -79,14 +79,6 @@ export function MethodDetail({ method, onBack, onUpdate, onDelete }: MethodDetai
     setSelectedUnit(null);
   };
 
-  const togglePublish = () => {
-    onUpdate({
-      ...method,
-      status: method.status === "published" ? "draft" : "published",
-      updatedAt: new Date().toISOString().split("T")[0],
-    });
-  };
-
   if (selectedUnit) {
     return (
       <UnitDetail
@@ -128,10 +120,6 @@ export function MethodDetail({ method, onBack, onUpdate, onDelete }: MethodDetai
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
-              <DropdownMenuItem onClick={togglePublish}>
-                <BookOpen className="mr-2 h-4 w-4" />
-                {method.status === "published" ? "Unpublish" : "Publish"}
-              </DropdownMenuItem>
               <DropdownMenuItem>
                 <Edit className="mr-2 h-4 w-4" />
                 Edit Details

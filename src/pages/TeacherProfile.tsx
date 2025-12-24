@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -34,6 +35,12 @@ import {
   Pie,
   Cell,
 } from "recharts";
+import { toast } from "@/components/ui/sonner";
+import { useLanguage } from "@/lib/LanguageProvider";
+import { getUserProfile, updateUserProfile, uploadFile, getProfilePictureUrl } from "@/lib/profile";
+import type { UserProfile } from "@/lib/profile";
+import { EditProfileDialog } from "@/components/profile/EditProfileDialog";
+import { ProfileSkeleton } from "@/components/profile/ProfileSkeleton";
 
 const teacherData = {
   name: "Jane Doe",
@@ -94,6 +101,114 @@ const recentActivities = [
 ];
 
 const TeacherProfile = () => {
+  const { t } = useLanguage();
+  const [profile, setProfile] = useState<UserProfile | null>(null);
+  const [isEditOpen, setIsEditOpen] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
+  const [isSaving, setIsSaving] = useState(false);
+  const [isUploading, setIsUploading] = useState(false);
+
+  // Load profile on mount
+  useEffect(() => {
+    const loadProfile = async () => {
+      try {
+        const data = await getUserProfile();
+        setProfile(data);
+      } catch (error) {
+        toast.error(t("profile.loadError"));
+        console.error(error);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    loadProfile();
+  }, [t]);
+
+  // Reload profile when edit dialog closes (to refresh profile picture)
+  useEffect(() => {
+    if (!isEditOpen && profile) {
+      const loadProfile = async () => {
+        try {
+          const data = await getUserProfile();
+          setProfile(data);
+        } catch (error) {
+          console.error(error);
+        }
+      };
+      loadProfile();
+    }
+  }, [isEditOpen]);
+
+  const handleUploadImage = async (file: File): Promise<{ url: string; id: string }> => {
+    setIsUploading(true);
+    try {
+      const uploadResponse = await uploadFile(file);
+      const API_BASE = import.meta.env.VITE_API_BASE ?? "http://localhost:3000";
+      const fullUrl = `${API_BASE}${uploadResponse.url}`;
+      return { url: fullUrl, id: uploadResponse.id };
+    } catch (error) {
+      toast.error(t("profile.uploadError"));
+      throw error;
+    } finally {
+      setIsUploading(false);
+    }
+  };
+
+  const handleSaveProfile = async (data: {
+    firstName: string;
+    lastName: string;
+    profilePictureId?: string;
+  }): Promise<void> => {
+    setIsSaving(true);
+    try {
+      const updatedProfile = await updateUserProfile({
+        firstName: data.firstName,
+        lastName: data.lastName,
+        profilePictureId: data.profilePictureId,
+      });
+      setProfile(updatedProfile);
+      toast.success(t("profile.updated"));
+    } catch (error) {
+      toast.error(t("profile.updateError"));
+      throw error;
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  if (isLoading) {
+    return (
+      <DashboardLayout>
+        <ProfileSkeleton />
+      </DashboardLayout>
+    );
+  }
+
+  if (!profile) {
+    return (
+      <DashboardLayout>
+        <div className="flex items-center justify-center h-96">
+          <p className="text-muted-foreground">{t("profile.loadError")}</p>
+        </div>
+      </DashboardLayout>
+    );
+  }
+
+  const fullName = `${profile.firstName} ${profile.lastName}`;
+  const initials = `${profile.firstName[0]}${profile.lastName[0]}`.toUpperCase();
+  const profilePictureUrl = profile.profilePicture ? getProfilePictureUrl(profile.profilePicture) : "";
+
+  // Mock data for the rest of the page (Demo content - not persisted to backend)
+  const mockStats = {
+    totalStudents: 156,
+    activeCourses: 8,
+    lessonsCreated: 342,
+    avgRating: 4.8,
+    hoursTeaching: 1240,
+    completionRate: 94,
+  };
+
   return (
     <DashboardLayout>
       <div className="space-y-6">
@@ -105,39 +220,29 @@ const TeacherProfile = () => {
               <div className="flex flex-col sm:flex-row gap-6">
                 <div className="flex flex-col items-center sm:items-start gap-4">
                   <Avatar className="h-24 w-24 ring-4 ring-primary/20">
-                    <AvatarImage src={teacherData.avatar} />
+                    <AvatarImage src={profilePictureUrl} />
                     <AvatarFallback className="bg-primary text-primary-foreground text-2xl font-bold">
-                      JD
+                      {initials}
                     </AvatarFallback>
                   </Avatar>
-                  <Button variant="outline" size="sm" className="gap-2">
+                  <Button variant="outline" size="sm" className="gap-2" onClick={() => setIsEditOpen(true)}>
                     <Edit className="h-4 w-4" />
-                    Edit Profile
+                    {t("profile.editProfile")}
                   </Button>
                 </div>
                 <div className="flex-1 space-y-4">
                   <div>
-                    <h1 className="text-2xl font-bold text-foreground">{teacherData.name}</h1>
-                    <p className="text-muted-foreground">{teacherData.role}</p>
-                    <Badge variant="secondary" className="mt-2">{teacherData.department}</Badge>
+                    <h1 className="text-2xl font-bold text-foreground">{fullName}</h1>
+                    <p className="text-muted-foreground">{profile.roles?.[0] || "Teacher"}</p>
                   </div>
-                  <p className="text-sm text-muted-foreground leading-relaxed">{teacherData.bio}</p>
                   <div className="flex flex-wrap gap-4 text-sm text-muted-foreground">
                     <span className="flex items-center gap-1">
                       <Mail className="h-4 w-4" />
-                      {teacherData.email}
-                    </span>
-                    <span className="flex items-center gap-1">
-                      <Phone className="h-4 w-4" />
-                      {teacherData.phone}
-                    </span>
-                    <span className="flex items-center gap-1">
-                      <MapPin className="h-4 w-4" />
-                      {teacherData.location}
+                      {profile.email}
                     </span>
                     <span className="flex items-center gap-1">
                       <Calendar className="h-4 w-4" />
-                      Joined {teacherData.joinDate}
+                      {t("common.joinedOn")} {new Date(profile.created_at).toLocaleDateString()}
                     </span>
                   </div>
                 </div>
@@ -154,7 +259,7 @@ const TeacherProfile = () => {
                     <Users className="h-5 w-5 text-primary" />
                   </div>
                   <div>
-                    <p className="text-2xl font-bold text-foreground">{stats.totalStudents}</p>
+                    <p className="text-2xl font-bold text-foreground">{mockStats.totalStudents}</p>
                     <p className="text-xs text-muted-foreground">Total Students</p>
                   </div>
                 </div>
@@ -167,7 +272,7 @@ const TeacherProfile = () => {
                     <Star className="h-5 w-5 text-chart-2" />
                   </div>
                   <div>
-                    <p className="text-2xl font-bold text-foreground">{stats.avgRating}</p>
+                    <p className="text-2xl font-bold text-foreground">{mockStats.avgRating}</p>
                     <p className="text-xs text-muted-foreground">Avg Rating</p>
                   </div>
                 </div>
@@ -185,7 +290,7 @@ const TeacherProfile = () => {
                   <BookOpen className="h-5 w-5 text-primary" />
                 </div>
                 <div>
-                  <p className="text-xl font-bold text-foreground">{stats.activeCourses}</p>
+                  <p className="text-xl font-bold text-foreground">{mockStats.activeCourses}</p>
                   <p className="text-xs text-muted-foreground">Active Courses</p>
                 </div>
               </div>
@@ -198,7 +303,7 @@ const TeacherProfile = () => {
                   <FileText className="h-5 w-5 text-chart-3" />
                 </div>
                 <div>
-                  <p className="text-xl font-bold text-foreground">{stats.lessonsCreated}</p>
+                  <p className="text-xl font-bold text-foreground">{mockStats.lessonsCreated}</p>
                   <p className="text-xs text-muted-foreground">Lessons Created</p>
                 </div>
               </div>
@@ -211,7 +316,7 @@ const TeacherProfile = () => {
                   <Clock className="h-5 w-5 text-chart-4" />
                 </div>
                 <div>
-                  <p className="text-xl font-bold text-foreground">{stats.hoursTeaching}h</p>
+                  <p className="text-xl font-bold text-foreground">{mockStats.hoursTeaching}h</p>
                   <p className="text-xs text-muted-foreground">Teaching Hours</p>
                 </div>
               </div>
@@ -224,7 +329,7 @@ const TeacherProfile = () => {
                   <TrendingUp className="h-5 w-5 text-chart-5" />
                 </div>
                 <div>
-                  <p className="text-xl font-bold text-foreground">{stats.completionRate}%</p>
+                  <p className="text-xl font-bold text-foreground">{mockStats.completionRate}%</p>
                   <p className="text-xs text-muted-foreground">Completion Rate</p>
                 </div>
               </div>
@@ -331,47 +436,14 @@ const TeacherProfile = () => {
           </TabsContent>
 
           <TabsContent value="skills" className="space-y-4">
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-              {/* Skills */}
-              <Card>
-                <CardHeader>
-                  <CardTitle className="text-lg">Teaching Skills</CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-4">
-                  {teacherData.skills.map((skill, index) => (
-                    <div key={index} className="space-y-2">
-                      <div className="flex justify-between text-sm">
-                        <span className="text-foreground">{skill.name}</span>
-                        <span className="text-muted-foreground">{skill.level}%</span>
-                      </div>
-                      <Progress value={skill.level} className="h-2" />
-                    </div>
-                  ))}
-                </CardContent>
-              </Card>
-
-              {/* Certifications */}
-              <Card>
-                <CardHeader>
-                  <CardTitle className="text-lg">Certifications & Qualifications</CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <div className="space-y-3">
-                    {teacherData.certifications.map((cert, index) => (
-                      <div
-                        key={index}
-                        className="flex items-center gap-3 p-3 rounded-lg bg-muted/50"
-                      >
-                        <div className="p-2 rounded-lg bg-primary/10">
-                          <Award className="h-4 w-4 text-primary" />
-                        </div>
-                        <span className="text-sm font-medium text-foreground">{cert}</span>
-                      </div>
-                    ))}
-                  </div>
-                </CardContent>
-              </Card>
-            </div>
+            <Card>
+              <CardHeader>
+                <CardTitle className="text-lg">Teaching Skills</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <p className="text-muted-foreground">Skills data coming soon...</p>
+              </CardContent>
+            </Card>
           </TabsContent>
 
           <TabsContent value="activity" className="space-y-4">
@@ -380,30 +452,22 @@ const TeacherProfile = () => {
                 <CardTitle className="text-lg">Recent Activity</CardTitle>
               </CardHeader>
               <CardContent>
-                <div className="space-y-4">
-                  {recentActivities.map((activity, index) => (
-                    <div
-                      key={index}
-                      className="flex items-start gap-4 p-3 rounded-lg hover:bg-muted/50 transition-colors"
-                    >
-                      <div className="p-2 rounded-lg bg-primary/10">
-                        <activity.icon className="h-4 w-4 text-primary" />
-                      </div>
-                      <div className="flex-1 min-w-0">
-                        <p className="text-sm font-medium text-foreground">{activity.action}</p>
-                        <p className="text-sm text-muted-foreground truncate">{activity.target}</p>
-                      </div>
-                      <span className="text-xs text-muted-foreground whitespace-nowrap">
-                        {activity.time}
-                      </span>
-                    </div>
-                  ))}
-                </div>
+                <p className="text-muted-foreground">Activity data coming soon...</p>
               </CardContent>
             </Card>
           </TabsContent>
         </Tabs>
       </div>
+
+      <EditProfileDialog
+        open={isEditOpen}
+        onOpenChange={setIsEditOpen}
+        profile={profile}
+        onSave={handleSaveProfile}
+        onUpload={handleUploadImage}
+        isLoading={isSaving}
+        isUploading={isUploading}
+      />
     </DashboardLayout>
   );
 };

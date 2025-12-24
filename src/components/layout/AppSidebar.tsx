@@ -3,18 +3,19 @@ import {
   Users,
   BookOpen,
   FileText,
-  BarChart3,
-  MessageSquare,
-  Settings,
-  HelpCircle,
   GraduationCap,
-  LogOut,
   Sparkles,
   HelpingHand,
   Gamepad2,
+  MoreHorizontal,
+  LogOut,
+  User,
 } from "lucide-react";
 import { NavLink } from "@/components/NavLink";
 import { useNavigate } from "react-router-dom";
+import { useAuth } from "@/lib/AuthProvider";
+import { useLanguage } from "@/lib/LanguageProvider";
+import { getProfilePictureUrl } from "@/lib/profile";
 import {
   Sidebar,
   SidebarContent,
@@ -30,6 +31,14 @@ import {
 } from "@/components/ui/sidebar";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Separator } from "@/components/ui/separator";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+  DropdownMenuSeparator,
+} from "@/components/ui/dropdown-menu";
+import { Button } from "@/components/ui/button";
 
 const mainNavItems = [
   { title: "Dashboard", url: "/", icon: LayoutDashboard },
@@ -48,6 +57,8 @@ export function AppSidebar() {
   const { state, isMobile } = useSidebar();
   const isCollapsed = state === "collapsed" && !isMobile;
   const navigate = useNavigate();
+  const auth = useAuth();
+  const { t } = useLanguage();
 
   return (
     <Sidebar 
@@ -61,7 +72,7 @@ export function AppSidebar() {
           </div>
           {!isCollapsed && (
             <div className="flex flex-col">
-              <span className="font-bold text-foreground">TeachAssist</span>
+              <span className="font-bold text-foreground">Ustadia</span>
               <span className="text-xs text-muted-foreground">English Platform</span>
             </div>
           )}
@@ -145,27 +156,44 @@ export function AppSidebar() {
 
       <SidebarFooter className={`${isCollapsed ? 'p-2' : 'p-4'} transition-all`}>
         <div 
-          onClick={() => navigate('/profile')}
-          className={`flex items-center rounded-xl bg-sidebar-accent transition-all cursor-pointer hover:bg-sidebar-accent/80 ${isCollapsed ? 'justify-center p-2' : 'gap-3 p-3'}`}
+          className={`flex items-center rounded-xl bg-sidebar-accent transition-all ${isCollapsed ? 'justify-center p-2' : 'gap-3 p-3'}`}
         >
           <Avatar className={`ring-2 ring-background transition-all ${isCollapsed ? 'h-7 w-7' : 'h-9 w-9'}`}>
-            <AvatarImage src="" />
+            <AvatarImage src={auth.user?.profilePicture ? getProfilePictureUrl(auth.user.profilePicture) : ""} />
             <AvatarFallback className="bg-primary text-primary-foreground text-xs font-medium">
-              JD
+              {auth.user?.firstName?.[0]}{auth.user?.lastName?.[0] || 'U'}
             </AvatarFallback>
           </Avatar>
           {!isCollapsed && (
             <>
               <div className="flex-1 min-w-0">
-                <p className="text-sm font-medium text-foreground truncate">Jane Doe</p>
-                <p className="text-xs text-muted-foreground truncate">English Teacher</p>
+                <p className="text-sm font-medium text-foreground truncate">{(auth.user && `${auth.user.firstName} ${auth.user.lastName}`) || 'Signed out'}</p>
+                <p className="text-xs text-muted-foreground truncate">{(auth.user && auth.user.roles?.[0]) || 'Guest'}</p>
               </div>
-              <button 
-                onClick={(e) => { e.stopPropagation(); }}
-                className="rounded-lg p-1.5 text-muted-foreground transition-colors hover:bg-background hover:text-foreground"
-              >
-                <LogOut className="h-4 w-4" />
-              </button>
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="ghost" size="icon" className="h-8 w-8">
+                    <MoreHorizontal className="h-4 w-4" />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end">
+                  <DropdownMenuItem onClick={() => navigate('/profile')}>
+                    <User className="mr-2 h-4 w-4" />
+                    {t("common.profile")}
+                  </DropdownMenuItem>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem
+                    className="text-destructive focus:text-destructive"
+                    onClick={() => {
+                      auth.logout();
+                      navigate('/auth/login');
+                    }}
+                  >
+                    <LogOut className="mr-2 h-4 w-4" />
+                    {t("common.logout")}
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
             </>
           )}
         </div>

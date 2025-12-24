@@ -13,6 +13,14 @@ import TeacherProfile from "./pages/TeacherProfile";
 import QuestionsBank from "./pages/QuestionsBank";
 import Practice from "./pages/Practice";
 import NotFound from "./pages/NotFound";
+import Register from "./pages/Register";
+import Verify from "./pages/Verify";
+import Login from "./pages/Login";
+import ForgotPassword from "./pages/ForgotPassword";
+import ResetPassword from "./pages/ResetPassword";
+import { AuthProvider } from "@/lib/AuthProvider";
+import { LanguageProvider } from "@/lib/LanguageProvider";
+import ProtectedRoute from "@/components/ProtectedRoute";
 
 const queryClient = new QueryClient();
 
@@ -21,21 +29,33 @@ const App = () => (
     <TooltipProvider>
       <Toaster />
       <Sonner />
-      <BrowserRouter>
-        <Routes>
-          <Route path="/" element={<Index />} />
-          <Route path="/students" element={<Students />} />
-          <Route path="/ai-research" element={<AIResearch />} />
-          <Route path="/lessons" element={<Lessons />} />
-          <Route path="/assignments" element={<Assignments />} />
-          <Route path="/reports" element={<Reports />} />
-          <Route path="/profile" element={<TeacherProfile />} />
-          <Route path="/questions-bank" element={<QuestionsBank />} />
-          <Route path="/practice" element={<Practice />} />
-          {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
-          <Route path="*" element={<NotFound />} />
-        </Routes>
-      </BrowserRouter>
+      <LanguageProvider>
+        <AuthProvider>
+          <BrowserRouter>
+          <Routes>
+            <Route path="/" element={<ProtectedRoute><Index /></ProtectedRoute>} />
+            <Route path="/students" element={<ProtectedRoute><Students /></ProtectedRoute>} />
+            <Route path="/ai-research" element={<ProtectedRoute><AIResearch /></ProtectedRoute>} />
+            <Route path="/lessons" element={<ProtectedRoute><Lessons /></ProtectedRoute>} />
+            <Route path="/assignments" element={<ProtectedRoute><Assignments /></ProtectedRoute>} />
+            <Route path="/reports" element={<ProtectedRoute><Reports /></ProtectedRoute>} />
+            <Route path="/profile" element={<ProtectedRoute><TeacherProfile /></ProtectedRoute>} />
+            <Route path="/questions-bank" element={<ProtectedRoute><QuestionsBank /></ProtectedRoute>} />
+            <Route path="/practice" element={<ProtectedRoute><Practice /></ProtectedRoute>} />
+
+            {/* Authentication routes */}
+            <Route path="/auth/register" element={<Register />} />
+            <Route path="/auth/verify" element={<Verify />} />
+            <Route path="/auth/login" element={<Login />} />
+            <Route path="/auth/forgot-password" element={<ForgotPassword />} />
+            <Route path="/auth/reset-password" element={<ResetPassword />} />
+
+            {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
+            <Route path="*" element={<NotFound />} />
+          </Routes>
+        </BrowserRouter>
+        </AuthProvider>
+      </LanguageProvider>
     </TooltipProvider>
   </QueryClientProvider>
 );

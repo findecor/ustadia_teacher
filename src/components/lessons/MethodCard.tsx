@@ -1,16 +1,39 @@
+import { useState } from "react";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { BookOpen, Layers, Calendar } from "lucide-react";
+import { BookOpen, Layers, Calendar, MoreHorizontal, Edit, Trash2 } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+  DropdownMenuSeparator,
+} from "@/components/ui/dropdown-menu";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import { useLanguage } from "@/lib/LanguageProvider";
 import type { Method } from "@/pages/Lessons";
 import { cn } from "@/lib/utils";
 
 interface MethodCardProps {
   method: Method;
   onClick: () => void;
+  onEdit?: () => void;
+  onDelete?: (id: string) => void;
   style?: React.CSSProperties;
 }
 
-export function MethodCard({ method, onClick, style }: MethodCardProps) {
+export function MethodCard({ method, onClick, onEdit, onDelete, style }: MethodCardProps) {
+  const { t } = useLanguage();
+  const [isDeleteOpen, setIsDeleteOpen] = useState(false);
   const totalSections = method.units.reduce((acc, unit) => acc + unit.sections.length, 0);
 
   return (
@@ -28,9 +51,41 @@ export function MethodCard({ method, onClick, style }: MethodCardProps) {
             <h3 className="font-semibold text-foreground truncate">{method.title}</h3>
             <p className="mt-1 text-sm text-muted-foreground line-clamp-2">{method.description}</p>
           </div>
-          <Badge variant={method.status === "published" ? "default" : "secondary"}>
-            {method.status}
-          </Badge>
+          <div className="flex items-center gap-2 flex-shrink-0">
+            {(onEdit || onDelete) && (
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild onClick={(e) => e.stopPropagation()}>
+                  <Button variant="ghost" size="icon" className="h-8 w-8">
+                    <MoreHorizontal className="h-4 w-4" />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end">
+                  {onEdit && (
+                    <DropdownMenuItem onClick={(e) => {
+                      e.stopPropagation();
+                      onEdit();
+                    }}>
+                      <Edit className="mr-2 h-4 w-4" />
+                      {t("common.edit") || "Edit"}
+                    </DropdownMenuItem>
+                  )}
+                  {onEdit && onDelete && <DropdownMenuSeparator />}
+                  {onDelete && (
+                    <DropdownMenuItem
+                      className="text-destructive focus:text-destructive"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setIsDeleteOpen(true);
+                      }}
+                    >
+                      <Trash2 className="mr-2 h-4 w-4" />
+                      {t("common.delete") || "Delete"}
+                    </DropdownMenuItem>
+                  )}
+                </DropdownMenuContent>
+              </DropdownMenu>
+            )}
+          </div>
         </div>
       </CardHeader>
       <CardContent className="pt-0">
@@ -49,6 +104,26 @@ export function MethodCard({ method, onClick, style }: MethodCardProps) {
           <span>Updated {method.updatedAt}</span>
         </div>
       </CardContent>
+
+      <AlertDialog open={isDeleteOpen} onOpenChange={setIsDeleteOpen}>
+        <AlertDialogContent onClick={(e) => e.stopPropagation()}>
+          <AlertDialogHeader>
+            <AlertDialogTitle>{t("lessons.dialog.deleteTitle") || "Delete Method"}</AlertDialogTitle>
+            <AlertDialogDescription>
+              {t("lessons.dialog.deleteDescription") || `Are you sure you want to delete "${method.title}"? This will remove all units and sections. This action cannot be undone.`}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>{t("common.cancel")}</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={() => onDelete?.(method.id)}
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+            >
+              {t("common.delete")}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </Card>
   );
 }

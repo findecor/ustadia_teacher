@@ -30,6 +30,7 @@ import {
 import { StudentProfile } from "@/components/students/StudentProfile";
 import { ClassManagementDialog } from "@/components/students/ClassManagementDialog";
 import { DeleteClassDialog } from "@/components/students/DeleteClassDialog";
+import { InviteStudentDialog } from "@/components/students/InviteStudentDialog";
 import {
   Collapsible,
   CollapsibleContent,
@@ -188,6 +189,9 @@ const Students = () => {
   const [classToEdit, setClassToEdit] = useState<Class | null>(null);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [classToDelete, setClassToDelete] = useState<Class | null>(null);
+  
+  // Invite student state
+  const [inviteDialogOpen, setInviteDialogOpen] = useState(false);
 
   const filteredStudents = useMemo(() => {
     return students.filter((student) => {
@@ -343,7 +347,7 @@ const Students = () => {
               <Plus className="h-4 w-4 mr-2" />
               Add Class
             </Button>
-            <Button>
+            <Button onClick={() => setInviteDialogOpen(true)}>
               <Plus className="h-4 w-4 mr-2" />
               Add Student
             </Button>
@@ -574,6 +578,11 @@ const Students = () => {
         classToDelete={classToDelete}
         studentCount={classToDelete ? students.filter(s => s.classId === classToDelete.id).length : 0}
         onConfirm={handleDeleteClass}
+      />
+
+      <InviteStudentDialog
+        open={inviteDialogOpen}
+        onOpenChange={setInviteDialogOpen}
       />
     </DashboardLayout>
   );

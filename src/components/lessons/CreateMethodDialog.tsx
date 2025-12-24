@@ -11,29 +11,33 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { useLanguage } from "@/lib/LanguageProvider";
 import type { Method } from "@/pages/Lessons";
 
 interface CreateMethodDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onCreate: (method: Omit<Method, "id" | "units" | "createdAt" | "updatedAt">) => void;
+  isLoading?: boolean;
 }
 
-export function CreateMethodDialog({ open, onOpenChange, onCreate }: CreateMethodDialogProps) {
-  const [title, setTitle] = useState("");
+export function CreateMethodDialog({ open, onOpenChange, onCreate, isLoading = false }: CreateMethodDialogProps) {
+  const { t } = useLanguage();
+
+  const [name, setName] = useState("");
   const [description, setDescription] = useState("");
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!title.trim()) return;
+    if (!name.trim()) return;
 
     onCreate({
-      title: title.trim(),
+      title: name.trim(),
       description: description.trim(),
       status: "draft",
     });
 
-    setTitle("");
+    setName("");
     setDescription("");
   };
 
@@ -42,27 +46,27 @@ export function CreateMethodDialog({ open, onOpenChange, onCreate }: CreateMetho
       <DialogContent className="sm:max-w-md">
         <form onSubmit={handleSubmit}>
           <DialogHeader>
-            <DialogTitle>Create New Method</DialogTitle>
+            <DialogTitle>{t("lessons.dialog.title")}</DialogTitle>
             <DialogDescription>
-              Create a teaching method to organize your lessons and materials.
+              {t("lessons.dialog.description")}
             </DialogDescription>
           </DialogHeader>
           <div className="grid gap-4 py-4">
             <div className="grid gap-2">
-              <Label htmlFor="title">Title</Label>
+              <Label htmlFor="name">{t("lessons.dialog.name")}</Label>
               <Input
-                id="title"
-                placeholder="e.g., Business English Course"
-                value={title}
-                onChange={(e) => setTitle(e.target.value)}
+                id="name"
+                placeholder={t("lessons.dialog.namePlaceholder")}
+                value={name}
+                onChange={(e) => setName(e.target.value)}
                 required
               />
             </div>
             <div className="grid gap-2">
-              <Label htmlFor="description">Description</Label>
+              <Label htmlFor="description">{t("lessons.dialog.description.label")}</Label>
               <Textarea
                 id="description"
-                placeholder="Describe what this method covers..."
+                placeholder={t("lessons.dialog.description.placeholder")}
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
                 rows={3}
@@ -70,11 +74,11 @@ export function CreateMethodDialog({ open, onOpenChange, onCreate }: CreateMetho
             </div>
           </div>
           <DialogFooter>
-            <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
-              Cancel
+            <Button type="button" variant="outline" onClick={() => onOpenChange(false)} disabled={isLoading}>
+              {t("common.cancel")}
             </Button>
-            <Button type="submit" disabled={!title.trim()}>
-              Create Method
+            <Button type="submit" disabled={!name.trim() || isLoading}>
+              {isLoading ? t("common.creating") : t("lessons.createMethod")}
             </Button>
           </DialogFooter>
         </form>
