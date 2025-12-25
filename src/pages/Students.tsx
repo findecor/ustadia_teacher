@@ -194,6 +194,7 @@ const Students = () => {
   
   // Invite student state
   const [inviteDialogOpen, setInviteDialogOpen] = useState(false);
+  const [newlyCreatedClassId, setNewlyCreatedClassId] = useState<string | null>(null);
   
   // Loading state
   const [loadingClasses, setLoadingClasses] = useState(true);
@@ -308,6 +309,13 @@ const Students = () => {
         setClasses(prev => [...prev, newClass]);
         setExpandedClasses(prev => new Set([...prev, newClass.id]));
         toast.success(t("class.created"), { description: t("class.created.desc").replace("{name}", classData.name) });
+        
+        // If class was created from invite dialog, store the ID and reopen invite dialog
+        if (newlyCreatedClassId !== null) {
+          setNewlyCreatedClassId(response.id);
+          setClassDialogOpen(false);
+          setInviteDialogOpen(true);
+        }
       }
       setClassToEdit(null);
     } catch (error) {
@@ -671,6 +679,13 @@ const Students = () => {
         onOpenChange={setInviteDialogOpen}
         classes={classes}
         selectedClass={classFilter !== "all" ? classFilter : undefined}
+        newlyCreatedClassId={newlyCreatedClassId}
+        onAddClass={() => {
+          setNewlyCreatedClassId("pending");
+          setInviteDialogOpen(false);
+          setClassToEdit(null);
+          setClassDialogOpen(true);
+        }}
       />
     </DashboardLayout>
   );

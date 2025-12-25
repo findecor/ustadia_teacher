@@ -39,9 +39,11 @@ interface InviteStudentDialogProps {
   onSuccess?: () => void;
   classes?: { id: string; name: string }[];
   selectedClass?: string;
+  onAddClass?: () => void;
+  newlyCreatedClassId?: string | null;
 }
 
-export function InviteStudentDialog({ open, onOpenChange, onSuccess, classes = [], selectedClass }: InviteStudentDialogProps) {
+export function InviteStudentDialog({ open, onOpenChange, onSuccess, classes = [], selectedClass, onAddClass, newlyCreatedClassId }: InviteStudentDialogProps) {
   const { t } = useLanguage();
   const [loading, setLoading] = useState(false);
 
@@ -67,10 +69,16 @@ export function InviteStudentDialog({ open, onOpenChange, onSuccess, classes = [
   // Update form when dialog opens or classes change
   useEffect(() => {
     if (open && classes.length > 0) {
-      const newDefaultClassId = selectedClass || classes[0].id;
-      form.setValue("class_id", newDefaultClassId);
+      // If a new class was just created, select it
+      if (newlyCreatedClassId && newlyCreatedClassId !== "pending") {
+        form.setValue("class_id", newlyCreatedClassId);
+      } else {
+        // Otherwise use selected class or first class
+        const newDefaultClassId = selectedClass || classes[0].id;
+        form.setValue("class_id", newDefaultClassId);
+      }
     }
-  }, [open, classes, selectedClass, form]);
+  }, [open, classes, selectedClass, newlyCreatedClassId, form]);
 
   async function onSubmit(values: InviteSchema) {
     setLoading(true);
@@ -224,20 +232,39 @@ export function InviteStudentDialog({ open, onOpenChange, onSuccess, classes = [
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>{t("students.filterClass")}</FormLabel>
-                  <Select value={field.value} onValueChange={field.onChange} disabled={loading}>
-                    <FormControl>
-                      <SelectTrigger>
-                        <SelectValue />
-                      </SelectTrigger>
-                    </FormControl>
-                    <SelectContent>
-                      {classes.map((cls) => (
-                        <SelectItem key={cls.id} value={cls.id}>
-                          {cls.name}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
+                  {classes.length === 0 ? (
+                    <div className="flex flex-col gap-2">
+                      <p className="text-sm text-muted-foreground">
+                        {t("students.noClasses")}
+                      </p>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        onClick={() => {
+                          onOpenChange(false);
+                          onAddClass?.();
+                        }}
+                        disabled={loading}
+                      >
+                        {t("students.addClass")}
+                      </Button>
+                    </div>
+                  ) : (
+                    <Select value={field.value} onValueChange={field.onChange} disabled={loading}>
+                      <FormControl>
+                        <SelectTrigger>
+                          <SelectValue />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        {classes.map((cls) => (
+                          <SelectItem key={cls.id} value={cls.id}>
+                            {cls.name}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  )}
                   <FormMessage />
                 </FormItem>
               )}
