@@ -32,6 +32,7 @@ import { UnitCard } from "./UnitCard";
 import { CreateUnitDialog } from "./CreateUnitDialog";
 import { UnitDetail } from "./UnitDetail";
 import { ResourceUploadDialog } from "./ResourceUploadDialog";
+import { createUnit } from "@/lib/methods";
 
 interface MethodDetailProps {
   method: Method;
@@ -40,31 +41,53 @@ interface MethodDetailProps {
   onDelete: (id: string) => void;
 }
 
-export function MethodDetail({ method, onBack, onUpdate, onDelete }: MethodDetailProps) {
+export function MethodDetail({
+  method,
+  onBack,
+  onUpdate,
+  onDelete,
+}: MethodDetailProps) {
   const [isCreateUnitOpen, setIsCreateUnitOpen] = useState(false);
   const [isUploadOpen, setIsUploadOpen] = useState(false);
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
   const [selectedUnit, setSelectedUnit] = useState<Unit | null>(null);
 
-  const handleCreateUnit = (unitData: Omit<Unit, "id" | "sections" | "order">) => {
+  const handleCreateUnit = async (
+    unitData: Omit<Unit, "id" | "sections" | "order">
+  ) => {
     const newUnit: Unit = {
       ...unitData,
       id: Date.now().toString(),
       sections: [],
       order: method.units.length + 1,
     };
-    onUpdate({
-      ...method,
-      units: [...method.units, newUnit],
-      updatedAt: new Date().toISOString().split("T")[0],
-    });
-    setIsCreateUnitOpen(false);
+
+    try {
+      const response = await createUnit({
+        title: unitData.title,
+        description: unitData.description,
+        lesson_id: method.id,
+      });
+
+      onUpdate({
+        ...method,
+        units: [...method.units, newUnit],
+        updatedAt: new Date().toISOString().split("T")[0],
+      });
+      setIsCreateUnitOpen(false);
+    } catch (error) {
+      console.error(error);
+    } finally {
+      // setIsCreating(false);
+    }
   };
 
   const handleUpdateUnit = (updatedUnit: Unit) => {
     onUpdate({
       ...method,
-      units: method.units.map((u) => (u.id === updatedUnit.id ? updatedUnit : u)),
+      units: method.units.map((u) =>
+        u.id === updatedUnit.id ? updatedUnit : u
+      ),
       updatedAt: new Date().toISOString().split("T")[0],
     });
     setSelectedUnit(updatedUnit);
@@ -100,8 +123,14 @@ export function MethodDetail({ method, onBack, onUpdate, onDelete }: MethodDetai
           </Button>
           <div>
             <div className="flex items-center gap-3">
-              <h1 className="text-2xl font-bold text-foreground">{method.title}</h1>
-              <Badge variant={method.status === "published" ? "default" : "secondary"}>
+              <h1 className="text-2xl font-bold text-foreground">
+                {method.title}
+              </h1>
+              <Badge
+                variant={
+                  method.status === "published" ? "default" : "secondary"
+                }
+              >
                 {method.status}
               </Badge>
             </div>
@@ -109,7 +138,11 @@ export function MethodDetail({ method, onBack, onUpdate, onDelete }: MethodDetai
           </div>
         </div>
         <div className="flex items-center gap-2 ml-12 sm:ml-0">
-          <Button variant="outline" onClick={() => setIsUploadOpen(true)} className="gap-2">
+          <Button
+            variant="outline"
+            onClick={() => setIsUploadOpen(true)}
+            className="gap-2"
+          >
             <Upload className="h-4 w-4" />
             Upload Resource
           </Button>
@@ -141,7 +174,11 @@ export function MethodDetail({ method, onBack, onUpdate, onDelete }: MethodDetai
       <div className="space-y-4">
         <div className="flex items-center justify-between">
           <h2 className="text-lg font-semibold text-foreground">Units</h2>
-          <Button onClick={() => setIsCreateUnitOpen(true)} size="sm" className="gap-2">
+          <Button
+            onClick={() => setIsCreateUnitOpen(true)}
+            size="sm"
+            className="gap-2"
+          >
             <Plus className="h-4 w-4" />
             Add Unit
           </Button>
@@ -169,7 +206,11 @@ export function MethodDetail({ method, onBack, onUpdate, onDelete }: MethodDetai
             <p className="mt-1 text-sm text-muted-foreground">
               Add units to organize your lessons
             </p>
-            <Button onClick={() => setIsCreateUnitOpen(true)} className="mt-4 gap-2" size="sm">
+            <Button
+              onClick={() => setIsCreateUnitOpen(true)}
+              className="mt-4 gap-2"
+              size="sm"
+            >
               <Plus className="h-4 w-4" />
               Add First Unit
             </Button>
@@ -198,8 +239,8 @@ export function MethodDetail({ method, onBack, onUpdate, onDelete }: MethodDetai
           <AlertDialogHeader>
             <AlertDialogTitle>Delete Method</AlertDialogTitle>
             <AlertDialogDescription>
-              Are you sure you want to delete "{method.title}"? This will remove all units and
-              sections. This action cannot be undone.
+              Are you sure you want to delete "{method.title}"? This will remove
+              all units and sections. This action cannot be undone.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

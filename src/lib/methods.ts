@@ -28,6 +28,12 @@ export interface UpdateLessonData {
   description: string;
 }
 
+export interface CreateUnitData {
+  title: string;
+  description: string;
+  lesson_id: string;
+}
+
 export async function getLessons(page: number = 1, limit: number = 10): Promise<LessonsResponse> {
   return apiFetch<LessonsResponse>(`/teacher/lessons?page=${page}&limit=${limit}`);
 }
@@ -55,3 +61,11 @@ export async function deleteLesson(id: string): Promise<void> {
     method: "DELETE",
   });
 }
+
+export async function createUnit(data: CreateUnitData): Promise<void> {
+  return apiFetch<void>(`/teacher/units`, {
+    method: "POST",
+    body: JSON.stringify(data),
+  });
+}
+
