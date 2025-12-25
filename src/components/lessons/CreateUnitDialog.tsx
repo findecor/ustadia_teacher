@@ -16,18 +16,18 @@ import type { Unit } from "@/pages/Lessons";
 interface CreateUnitDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  onCreate: (unit: Omit<Unit, "id" | "sections" | "order">) => void;
+  onCreate: (unit: Omit<Unit, "id" | "sections" | "order">) => Promise<void>;
 }
 
 export function CreateUnitDialog({ open, onOpenChange, onCreate }: CreateUnitDialogProps) {
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!title.trim()) return;
 
-    onCreate({
+    await onCreate({
       title: title.trim(),
       description: description.trim(),
     });

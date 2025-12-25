@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -32,13 +32,15 @@ import { UnitCard } from "./UnitCard";
 import { CreateUnitDialog } from "./CreateUnitDialog";
 import { UnitDetail } from "./UnitDetail";
 import { ResourceUploadDialog } from "./ResourceUploadDialog";
-import { createUnit } from "@/lib/methods";
+import { createUnit, getUnits, deleteUnit } from "@/lib/methods";
+import { useLanguage } from "@/lib/LanguageProvider";
 
 interface MethodDetailProps {
   method: Method;
   onBack: () => void;
   onUpdate: (method: Method) => void;
   onDelete: (id: string) => void;
+  onSetUnits: (methodId: string, units: Unit[]) => void;
 }
 
 export function MethodDetail({
@@ -46,7 +48,10 @@ export function MethodDetail({
   onBack,
   onUpdate,
   onDelete,
+  onSetUnits,
 }: MethodDetailProps) {
+  const { t } = useLanguage();
+  const [isLoading, setIsLoading] = useState(true);
   const [isCreateUnitOpen, setIsCreateUnitOpen] = useState(false);
   const [isUploadOpen, setIsUploadOpen] = useState(false);
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
@@ -75,10 +80,8 @@ export function MethodDetail({
         units: [...method.units, newUnit],
         updatedAt: new Date().toISOString().split("T")[0],
       });
-      
-      setIsCreateUnitOpen(false);
 
-      console.log("Created unit response:", response);
+      setIsCreateUnitOpen(false);
     } catch (error) {
       console.error(error);
     }
@@ -95,14 +98,47 @@ export function MethodDetail({
     setSelectedUnit(updatedUnit);
   };
 
-  const handleDeleteUnit = (unitId: string) => {
-    onUpdate({
-      ...method,
-      units: method.units.filter((u) => u.id !== unitId),
-      updatedAt: new Date().toISOString().split("T")[0],
-    });
+  const handleDeleteUnit = async (unitId: string) => {
+    try {
+      const response = await deleteUnit(unitId);
+
+      onUpdate({
+        ...method,
+        units: method.units.filter((u) => u.id !== unitId),
+        updatedAt: new Date().toISOString().split("T")[0],
+      });
+    } catch (error) {
+      console.error(error);
+    }
+
     setSelectedUnit(null);
   };
+
+  useEffect(() => {
+    const loadUnits = async () => {
+      setIsLoading(true);
+      try {
+        const response = await getUnits(method.id);
+        // Transform API response to Unit type
+        const transformedUnits: Unit[] = response.data.map((item) => ({
+          id: item.id,
+          title: item.title,
+          description: item.description,
+          sections: [],
+          order: item.order_index,
+        }));
+
+        onSetUnits(method.id, transformedUnits);
+      } catch (error) {
+        // toast.error(t("lessons.lesson.loadError"));
+        console.error(error);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    loadUnits();
+  }, [method.id, onSetUnits]);
 
   if (selectedUnit) {
     return (
@@ -186,7 +222,16 @@ export function MethodDetail({
           </Button>
         </div>
 
-        {method.units.length > 0 ? (
+        {isLoading ? (
+          <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-border bg-card/50 py-16">
+            <div className="rounded-full bg-muted p-4 animate-pulse">
+              <BookOpen className="h-8 w-8 text-muted-foreground" />
+            </div>
+            <h3 className="mt-4 text-lg font-medium text-foreground">
+              {t("common.loading")}
+            </h3>
+          </div>
+        ) : method.units.length > 0 ? (
           <div className="grid gap-4">
             {method.units
               .sort((a, b) => a.order - b.order)

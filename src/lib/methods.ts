@@ -6,17 +6,36 @@ export interface Lesson {
   name: string;
   description: string;
   totalUnits: number;
+  totalSections: number;
   created_at: string;
   updated_at: string;
 }
 
-export interface LessonsResponse {
-  items: Lesson[];
+export interface Unit {
+  id: string;
+  title: string;
+  description: string;
+  order_index: number | null;
+  created_at: string;
+  updated_at?: string;
+  ispublic: boolean;
+  teacher_id: string;
+  sections: Section[]; // use specific `Section` type if available
+  totalSections: number | string;
+}
+
+export interface Section {
+  id: string;
+}
+
+export interface PaginatedResponse<T> {
+  data: T[];
   total: number;
   page: number;
   limit: number;
   totalPages: number;
 }
+
 
 export interface CreateLessonData {
   name: string;
@@ -35,8 +54,8 @@ export interface CreateUnitData {
   lesson_id: string;
 }
 
-export async function getLessons(page: number = 1, limit: number = 10): Promise<LessonsResponse> {
-  return apiFetch<LessonsResponse>(`/teacher/lessons?page=${page}&limit=${limit}`);
+export async function getLessons(page: number = 1, limit: number = 10): Promise<PaginatedResponse<Lesson>>{
+  return apiFetch<PaginatedResponse<Lesson>>(`/teacher/lessons?page=${page}&limit=${limit}`);
 }
 
 export async function getLesson(id: string): Promise<Lesson> {
@@ -70,3 +89,12 @@ export async function createUnit(data: CreateUnitData): Promise<void> {
   });
 }
 
+export async function getUnits(lessonId: string): Promise<PaginatedResponse<Unit>> {
+  return apiFetch<PaginatedResponse<Unit>>(`/teacher/units?lessonId=${lessonId}`);
+}
+
+export async function deleteUnit(id: string): Promise<void> {
+  return apiFetch<void>(`/teacher/units/${id}`, {
+    method: "DELETE",
+  });
+}
