@@ -83,12 +83,21 @@ export interface GrammarSectionData {
   questions: SectionQuestion[];
 }
 
+export interface Unit {
+  id: string;
+  title: string;
+  description: string;
+  sections: Section[];
+  order: number;
+}
+
 export interface Section {
   id: string;
   type: "reading" | "listening" | "speaking" | "grammar" | "writing";
   title: string;
   content: string; // Rich text content
   resources: Resource[];
+  order: number;
   // Type-specific data
   listeningData?: ListeningSectionData;
   speakingData?: SpeakingSectionData;
@@ -103,14 +112,6 @@ export interface Resource {
   name: string;
   url: string;
   size?: string;
-}
-
-export interface Unit {
-  id: string;
-  title: string;
-  description: string;
-  sections: Section[];
-  order: number;
 }
 
 export interface Method {

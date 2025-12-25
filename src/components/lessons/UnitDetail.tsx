@@ -26,6 +26,7 @@ import type { Unit, Section } from "@/pages/Lessons";
 import { SectionEditor } from "./SectionEditor";
 import { CreateSectionDialog } from "./CreateSectionDialog";
 import { cn } from "@/lib/utils";
+import { createSection, deleteSection } from "@/lib/methods";
 
 interface UnitDetailProps {
   unit: Unit;
@@ -65,37 +66,67 @@ const sectionTypeConfig: Record<
   },
 };
 
-export function UnitDetail({ unit, onBack, onUpdate, onDelete }: UnitDetailProps) {
+export function UnitDetail({
+  unit,
+  onBack,
+  onUpdate,
+  onDelete,
+}: UnitDetailProps) {
   const [isCreateOpen, setIsCreateOpen] = useState(false);
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
   const [editingSection, setEditingSection] = useState<Section | null>(null);
 
-  const handleCreateSection = (sectionData: Omit<Section, "id" | "resources">) => {
+  const handleCreateSection = async (
+    sectionData: Omit<Section, "id" | "resources">
+  ) => {
     const newSection: Section = {
       ...sectionData,
       id: Date.now().toString(),
       resources: [],
     };
-    onUpdate({
-      ...unit,
-      sections: [...unit.sections, newSection],
-    });
-    setIsCreateOpen(false);
+
+    try {
+      await createSection(
+        unit.id,
+        {
+          type: sectionData.type,
+          title: sectionData.title,
+          order_index: unit.sections.length + 1,
+        }
+      );
+
+      onUpdate({
+        ...unit,
+        sections: [...unit.sections, newSection],
+      });
+
+      setIsCreateOpen(false);
+    } catch (error) {
+      console.error(error);
+    }
   };
 
   const handleUpdateSection = (updatedSection: Section) => {
     onUpdate({
       ...unit,
-      sections: unit.sections.map((s) => (s.id === updatedSection.id ? updatedSection : s)),
+      sections: unit.sections.map((s) =>
+        s.id === updatedSection.id ? updatedSection : s
+      ),
     });
     setEditingSection(null);
   };
 
-  const handleDeleteSection = (sectionId: string) => {
-    onUpdate({
-      ...unit,
-      sections: unit.sections.filter((s) => s.id !== sectionId),
-    });
+  const handleDeleteSection = async (sectionId: string) => {
+  try {
+      await deleteSection(sectionId);
+
+      onUpdate({
+        ...unit,
+        sections: unit.sections.filter((s) => s.id !== sectionId),
+      });
+    } catch (error) {
+      console.error(error);
+    }
   };
 
   return (
@@ -139,9 +170,13 @@ export function UnitDetail({ unit, onBack, onUpdate, onDelete }: UnitDetailProps
               onClick={() => setIsCreateOpen(true)}
             >
               <CardContent className="p-3 flex items-center gap-3">
-                <div className={cn("p-2 rounded-lg", config.color)}>{config.icon}</div>
+                <div className={cn("p-2 rounded-lg", config.color)}>
+                  {config.icon}
+                </div>
                 <div>
-                  <p className="text-xs text-muted-foreground">{config.label}</p>
+                  <p className="text-xs text-muted-foreground">
+                    {config.label}
+                  </p>
                   <p className="font-semibold text-foreground">{count}</p>
                 </div>
               </CardContent>
@@ -154,7 +189,11 @@ export function UnitDetail({ unit, onBack, onUpdate, onDelete }: UnitDetailProps
       <div className="space-y-4">
         <div className="flex items-center justify-between">
           <h2 className="text-lg font-semibold text-foreground">Sections</h2>
-          <Button onClick={() => setIsCreateOpen(true)} size="sm" className="gap-2">
+          <Button
+            onClick={() => setIsCreateOpen(true)}
+            size="sm"
+            className="gap-2"
+          >
             <Plus className="h-4 w-4" />
             Add Section
           </Button>
@@ -173,12 +212,16 @@ export function UnitDetail({ unit, onBack, onUpdate, onDelete }: UnitDetailProps
                   <CardContent className="p-4">
                     <div className="flex items-center gap-4">
                       <GripVertical className="h-5 w-5 text-muted-foreground/50 cursor-grab" />
-                      <div className={cn("p-2 rounded-lg shrink-0", config.color)}>
+                      <div
+                        className={cn("p-2 rounded-lg shrink-0", config.color)}
+                      >
                         {config.icon}
                       </div>
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-2">
-                          <h3 className="font-medium text-foreground">{section.title}</h3>
+                          <h3 className="font-medium text-foreground">
+                            {section.title}
+                          </h3>
                           <span className="text-xs text-muted-foreground px-2 py-0.5 rounded-full bg-muted">
                             {config.label}
                           </span>
@@ -214,11 +257,17 @@ export function UnitDetail({ unit, onBack, onUpdate, onDelete }: UnitDetailProps
             <div className="rounded-full bg-muted p-3">
               <BookOpen className="h-6 w-6 text-muted-foreground" />
             </div>
-            <h3 className="mt-3 font-medium text-foreground">No sections yet</h3>
+            <h3 className="mt-3 font-medium text-foreground">
+              No sections yet
+            </h3>
             <p className="mt-1 text-sm text-muted-foreground text-center max-w-xs">
               Add reading, listening, speaking, grammar, or writing sections
             </p>
-            <Button onClick={() => setIsCreateOpen(true)} className="mt-4 gap-2" size="sm">
+            <Button
+              onClick={() => setIsCreateOpen(true)}
+              className="mt-4 gap-2"
+              size="sm"
+            >
               <Plus className="h-4 w-4" />
               Add First Section
             </Button>
@@ -246,8 +295,8 @@ export function UnitDetail({ unit, onBack, onUpdate, onDelete }: UnitDetailProps
           <AlertDialogHeader>
             <AlertDialogTitle>Delete Unit</AlertDialogTitle>
             <AlertDialogDescription>
-              Are you sure you want to delete "{unit.title}"? This will remove all sections in this
-              unit. This action cannot be undone.
+              Are you sure you want to delete "{unit.title}"? This will remove
+              all sections in this unit. This action cannot be undone.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

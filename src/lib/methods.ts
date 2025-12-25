@@ -26,6 +26,10 @@ export interface Unit {
 
 export interface Section {
   id: string;
+  title: string;
+  type: "reading" | "listening" | "speaking" | "grammar" | "writing";
+  content: string;
+  order_index: number | null;
 }
 
 export interface PaginatedResponse<T> {
@@ -54,7 +58,13 @@ export interface CreateUnitData {
   lesson_id: string;
 }
 
-export async function getLessons(page: number = 1, limit: number = 10): Promise<PaginatedResponse<Lesson>>{
+export interface CreateSectionData {
+  type: string;
+  title: string;
+  order_index: number;
+}
+
+export async function getLessons(page: number = 1, limit: number = 10): Promise<PaginatedResponse<Lesson>> {
   return apiFetch<PaginatedResponse<Lesson>>(`/teacher/lessons?page=${page}&limit=${limit}`);
 }
 
@@ -95,6 +105,19 @@ export async function getUnits(lessonId: string): Promise<PaginatedResponse<Unit
 
 export async function deleteUnit(id: string): Promise<void> {
   return apiFetch<void>(`/teacher/units/${id}`, {
+    method: "DELETE",
+  });
+}
+
+export async function createSection(unitId: string, data: CreateSectionData): Promise<void> {
+  return apiFetch<void>(`/teacher/units/${unitId}/sections`, {
+    method: "POST",
+    body: JSON.stringify(data),
+  });
+}
+
+export async function deleteSection(id: string): Promise<void> {
+  return apiFetch<void>(`/teacher/units/sections/${id}`, {
     method: "DELETE",
   });
 }

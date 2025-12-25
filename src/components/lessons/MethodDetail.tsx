@@ -32,8 +32,9 @@ import { UnitCard } from "./UnitCard";
 import { CreateUnitDialog } from "./CreateUnitDialog";
 import { UnitDetail } from "./UnitDetail";
 import { ResourceUploadDialog } from "./ResourceUploadDialog";
-import { createUnit, getUnits, deleteUnit } from "@/lib/methods";
+import { createUnit, getUnits, deleteUnit, Section } from "@/lib/methods";
 import { useLanguage } from "@/lib/LanguageProvider";
+import { toast } from "@/components/ui/sonner";
 
 interface MethodDetailProps {
   method: Method;
@@ -128,9 +129,21 @@ export function MethodDetail({
           order: item.order_index,
         }));
 
+        response.data.map((item, index) => {
+          transformedUnits[index].sections = item.sections.map((section: Section) => ({
+            id: section.id,
+            title: section.title,
+            type: section.type,
+            content: section.content,
+            order: section.order_index,
+            resources: [],
+          }));
+        });
+
+
         onSetUnits(method.id, transformedUnits);
       } catch (error) {
-        // toast.error(t("lessons.lesson.loadError"));
+        toast.error(t("lessons.unit.loadError"));
         console.error(error);
       } finally {
         setIsLoading(false);
@@ -138,7 +151,7 @@ export function MethodDetail({
     };
 
     loadUnits();
-  }, [method.id, onSetUnits]);
+  }, [method.id, onSetUnits, t]);
 
   if (selectedUnit) {
     return (

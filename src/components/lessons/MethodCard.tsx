@@ -21,7 +21,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { useLanguage } from "@/lib/LanguageProvider";
 import type { Method } from "@/pages/Lessons";
-import { cn } from "@/lib/utils";
+import { cn,formatDate } from "@/lib/utils";
 
 interface MethodCardProps {
   method: Method;
@@ -34,7 +34,6 @@ interface MethodCardProps {
 export function MethodCard({ method, onClick, onEdit, onDelete, style }: MethodCardProps) {
   const { t } = useLanguage();
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
-  const totalSections = method.units.reduce((acc, unit) => acc + unit.sections.length, 0);
 
   return (
     <Card
@@ -96,12 +95,12 @@ export function MethodCard({ method, onClick, onEdit, onDelete, style }: MethodC
           </div>
           <div className="flex items-center gap-1.5">
             <BookOpen className="h-4 w-4" />
-            <span>{totalSections} sections</span>
+            <span>{method.totalSections} sections</span>
           </div>
         </div>
         <div className="mt-3 flex items-center gap-1.5 text-xs text-muted-foreground">
           <Calendar className="h-3.5 w-3.5" />
-          <span>Updated {method.updatedAt}</span>
+          <span>Updated {formatDate(method.updatedAt)}</span>
         </div>
       </CardContent>
 

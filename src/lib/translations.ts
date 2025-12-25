@@ -221,6 +221,7 @@ export const translations: Record<Language, Record<string, string>> = {
     "lessons.unit.noUnits": "No units yet",
     "lessons.unit.description": "Add units to organize your lessons",
     "lessons.unit.addFirst": "Add First Unit",
+    "lessons.unit.loadError": "Failed to load units",
 
     // Teacher Profile
     "profile.title": "Teacher Profile",
@@ -460,6 +461,7 @@ export const translations: Record<Language, Record<string, string>> = {
     "lessons.unit.noUnits": "Еще нет разделов",
     "lessons.unit.description": "Добавьте разделы для организации уроков",
     "lessons.unit.addFirst": "Добавить первый раздел",
+    "lessons.unit.loadError": "Ошибка загрузки разделов",
 
     // Teacher Profile
     "profile.title": "Профиль учителя",
@@ -700,7 +702,8 @@ export const translations: Record<Language, Record<string, string>> = {
     "lessons.unit.noUnits": "Hali birliklari yo'q",
     "lessons.unit.description": "Darslarni tashkil etish uchun birliklari qo'shing",
     "lessons.unit.addFirst": "Birinchi birlikni qo'shish",
-
+    "lessons.unit.loadError": "Birliklarni yuklashda xato",
+    
     // Teacher Profile
     "profile.title": "O'qituvchining profili",
     "profile.editProfile": "Profilni tahrirlash",
