@@ -556,7 +556,7 @@ const Students = () => {
                             <TableHead className="font-semibold">{t("students.filterClass")}</TableHead>
                             <TableHead className="font-semibold">{t("students.progress")}</TableHead>
                             <TableHead className="font-semibold">{t("students.lessonCount")}</TableHead>
-                            <TableHead className="font-semibold">{t("students.lastActive")}</TableHead>
+                            <TableHead className="font-semibold">{t("students.filterStatus")}</TableHead>
                             <TableHead className="w-[50px]"></TableHead>
                           </TableRow>
                         </TableHeader>
@@ -616,7 +616,11 @@ const Students = () => {
                                 <span className="font-medium">{student.lessonsCompleted}</span>
                               </TableCell>
                               <TableCell>
-                                <span className="text-muted-foreground">{student.lastActive}</span>
+                                {student.isActive ? (
+                                  <Badge className="bg-success/10 text-success border-success/20">{t("students.statusActive")}</Badge>
+                                ) : (
+                                  <Badge variant="secondary" className="bg-muted text-muted-foreground">{t("students.statusInactive")}</Badge>
+                                )}
                               </TableCell>
                               <TableCell>
                                 <DropdownMenu>
