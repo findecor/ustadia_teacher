@@ -99,6 +99,7 @@ export interface Method {
   description: string;
   coverImage?: string;
   units: Unit[];
+  totalUnits: number;
   createdAt: string;
   updatedAt: string;
   status: "draft" | "published";
@@ -128,6 +129,7 @@ export default function Lessons() {
           title: item.name,
           description: item.description,
           units: [],
+          totalUnits: item.totalUnits,
           createdAt: item.created_at,
           updatedAt: item.updated_at,
           status: "draft",
@@ -164,6 +166,7 @@ export default function Lessons() {
         title: response.name,
         description: response.description,
         units: [],
+        totalUnits: 0,
         createdAt: response.created_at,
         updatedAt: response.updated_at,
         status: "draft",

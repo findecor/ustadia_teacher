@@ -67,6 +67,7 @@ export function MethodDetail({
         title: unitData.title,
         description: unitData.description,
         lesson_id: method.id,
+        order_index: method.totalUnits + 1,
       });
 
       onUpdate({
@@ -74,11 +75,12 @@ export function MethodDetail({
         units: [...method.units, newUnit],
         updatedAt: new Date().toISOString().split("T")[0],
       });
+      
       setIsCreateUnitOpen(false);
+
+      console.log("Created unit response:", response);
     } catch (error) {
       console.error(error);
-    } finally {
-      // setIsCreating(false);
     }
   };
 

@@ -17,7 +17,7 @@ import type { Method } from "@/pages/Lessons";
 interface CreateMethodDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  onCreate: (method: Omit<Method, "id" | "units" | "createdAt" | "updatedAt">) => void;
+  onCreate: (method: Omit<Method, "id" | "units" | "createdAt" | "updatedAt" | "totalUnits">) => void;
   isLoading?: boolean;
 }
 

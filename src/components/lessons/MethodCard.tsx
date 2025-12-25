@@ -92,7 +92,7 @@ export function MethodCard({ method, onClick, onEdit, onDelete, style }: MethodC
         <div className="flex items-center gap-4 text-sm text-muted-foreground">
           <div className="flex items-center gap-1.5">
             <Layers className="h-4 w-4" />
-            <span>{method.units.length} units</span>
+            <span>{method.totalUnits} units</span>
           </div>
           <div className="flex items-center gap-1.5">
             <BookOpen className="h-4 w-4" />
