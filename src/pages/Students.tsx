@@ -1,4 +1,4 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { Search, TrendingUp, TrendingDown, Minus, MoreHorizontal, Users, ChevronDown, ChevronRight, Plus, Pencil, Trash2 } from "lucide-react";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { Input } from "@/components/ui/input";
@@ -36,13 +36,22 @@ import {
   CollapsibleContent,
   CollapsibleTrigger,
 } from "@/components/ui/collapsible";
-import { useToast } from "@/hooks/use-toast";
+import { useLanguage } from "@/lib/LanguageProvider";
+import { createClass, getClasses, getClassById, deleteClass, ClassResponse, updateStudentInClass } from "@/lib/api";
+import { toast } from "@/components/ui/sonner";
+
+export enum StudentLevel {
+  beginner = "beginner",
+  intermediate = "intermediate",
+  advanced = "advanced",
+}
 
 export interface Class {
   id: string;
   name: string;
   description: string;
   color: string;
+  level: string;
 }
 
 export interface Student {
@@ -55,16 +64,9 @@ export interface Student {
   trend: "up" | "down" | "stable";
   lastActive: string;
   lessonsCompleted: number;
-  status: "active" | "inactive" | "new";
   classId: string;
+  isActive: boolean;
 }
-
-const initialClassesData: Class[] = [
-  { id: "1", name: "English 101 - Morning", description: "Beginner English class", color: "bg-blue-500" },
-  { id: "2", name: "English 102 - Afternoon", description: "Intermediate English class", color: "bg-green-500" },
-  { id: "3", name: "Advanced Conversation", description: "Advanced speaking practice", color: "bg-purple-500" },
-  { id: "4", name: "Business English", description: "Professional English skills", color: "bg-orange-500" },
-];
 
 const initialStudentsData: Student[] = [
   {
@@ -77,8 +79,8 @@ const initialStudentsData: Student[] = [
     trend: "up",
     lastActive: "2 hours ago",
     lessonsCompleted: 24,
-    status: "active",
     classId: "2",
+    isActive: true,
   },
   {
     id: "2",
@@ -90,8 +92,8 @@ const initialStudentsData: Student[] = [
     trend: "up",
     lastActive: "1 day ago",
     lessonsCompleted: 45,
-    status: "active",
     classId: "3",
+    isActive: true,
   },
   {
     id: "3",
@@ -103,8 +105,8 @@ const initialStudentsData: Student[] = [
     trend: "stable",
     lastActive: "3 hours ago",
     lessonsCompleted: 8,
-    status: "new",
     classId: "1",
+    isActive: true,
   },
   {
     id: "4",
@@ -116,8 +118,8 @@ const initialStudentsData: Student[] = [
     trend: "down",
     lastActive: "1 week ago",
     lessonsCompleted: 18,
-    status: "inactive",
     classId: "2",
+    isActive: false,
   },
   {
     id: "5",
@@ -129,8 +131,8 @@ const initialStudentsData: Student[] = [
     trend: "up",
     lastActive: "5 hours ago",
     lessonsCompleted: 52,
-    status: "active",
     classId: "4",
+    isActive: true,
   },
   {
     id: "6",
@@ -142,8 +144,8 @@ const initialStudentsData: Student[] = [
     trend: "up",
     lastActive: "1 hour ago",
     lessonsCompleted: 5,
-    status: "new",
     classId: "1",
+    isActive: true,
   },
   {
     id: "7",
@@ -155,8 +157,8 @@ const initialStudentsData: Student[] = [
     trend: "stable",
     lastActive: "2 days ago",
     lessonsCompleted: 28,
-    status: "active",
     classId: "2",
+    isActive: true,
   },
   {
     id: "8",
@@ -168,21 +170,21 @@ const initialStudentsData: Student[] = [
     trend: "up",
     lastActive: "30 minutes ago",
     lessonsCompleted: 67,
-    status: "active",
     classId: "3",
+    isActive: true,
   },
 ];
 
 const Students = () => {
-  const { toast } = useToast();
-  const [classes, setClasses] = useState<Class[]>(initialClassesData);
+  const { t } = useLanguage();
+  const [classes, setClasses] = useState<Class[]>([]);
   const [students, setStudents] = useState<Student[]>(initialStudentsData);
   const [searchQuery, setSearchQuery] = useState("");
   const [levelFilter, setLevelFilter] = useState<string>("all");
   const [statusFilter, setStatusFilter] = useState<string>("all");
   const [classFilter, setClassFilter] = useState<string>("all");
   const [selectedStudent, setSelectedStudent] = useState<Student | null>(null);
-  const [expandedClasses, setExpandedClasses] = useState<Set<string>>(new Set(initialClassesData.map(c => c.id)));
+  const [expandedClasses, setExpandedClasses] = useState<Set<string>>(new Set());
   
   // Class management state
   const [classDialogOpen, setClassDialogOpen] = useState(false);
@@ -192,6 +194,61 @@ const Students = () => {
   
   // Invite student state
   const [inviteDialogOpen, setInviteDialogOpen] = useState(false);
+  
+  // Loading state
+  const [loadingClasses, setLoadingClasses] = useState(true);
+  
+  // Fetch classes on mount
+  useEffect(() => {
+    const fetchClasses = async () => {
+      try {
+        setLoadingClasses(true);
+        // Always fetch all classes regardless of filters
+        const response = await getClasses(1, 100, levelFilter === "all" ? undefined : levelFilter);
+        const classDataList = response.data;
+
+        const mappedClasses: Class[] = classDataList.map((cls: ClassResponse) => ({
+          id: cls.id,
+          name: cls.name,
+          description: cls.description,
+          color: cls.color || 'bg-blue-500',
+          level: cls.level || StudentLevel.beginner,
+        }));
+        setClasses(mappedClasses);
+        setExpandedClasses(new Set(mappedClasses.map(c => c.id)));
+
+        // Extract students from the API response
+        const apiStudents: Student[] = [];
+        classDataList.forEach((cls: ClassResponse) => {
+          if (cls.students && Array.isArray(cls.students)) {
+            cls.students.forEach((student) => {
+              apiStudents.push({
+                id: student.id,
+                name: `${student.firstName} ${student.lastName}`,
+                email: student.email,
+                avatar: student.profilePicture?.url || "",
+                level: student.level,
+                progress: 0,
+                trend: "stable" as const,
+                lastActive: "Recently",
+                lessonsCompleted: 0,
+                classId: cls.id,
+                isActive: student.isActive,
+              });
+            });
+          }
+        });
+        setStudents(apiStudents);
+      } catch (error) {
+        console.error("Failed to fetch classes:", error);
+        toast.error(t("class.loadError"));
+      } finally {
+        setLoadingClasses(false);
+      }
+    };
+
+    fetchClasses();
+  }, [toast, levelFilter, t]);
 
   const filteredStudents = useMemo(() => {
     return students.filter((student) => {
@@ -199,11 +256,14 @@ const Students = () => {
         student.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
         student.email.toLowerCase().includes(searchQuery.toLowerCase());
       const matchesLevel = levelFilter === "all" || student.level === levelFilter;
-      const matchesStatus = statusFilter === "all" || student.status === statusFilter;
       const matchesClass = classFilter === "all" || student.classId === classFilter;
-      return matchesSearch && matchesLevel && matchesStatus && matchesClass;
+      const matchesStatus = 
+        statusFilter === "all" || 
+        (statusFilter === "active" && student.isActive) ||
+        (statusFilter === "inactive" && !student.isActive);
+      return matchesSearch && matchesLevel && matchesClass && matchesStatus;
     });
-  }, [students, searchQuery, levelFilter, statusFilter, classFilter]);
+  }, [students, searchQuery, levelFilter, classFilter, statusFilter]);
 
   const studentsByClass = useMemo(() => {
     const grouped: Record<string, Student[]> = {};
@@ -225,36 +285,55 @@ const Students = () => {
     });
   };
 
-  const handleSaveClass = (classData: Omit<Class, "id"> & { id?: string }) => {
-    if (classData.id) {
-      // Edit existing class
-      setClasses(prev => prev.map(c => c.id === classData.id ? { ...c, ...classData } as Class : c));
-      toast({ title: "Class updated", description: `"${classData.name}" has been updated.` });
-    } else {
-      // Create new class
-      const newClass: Class = {
-        ...classData,
-        id: Date.now().toString(),
-      };
-      setClasses(prev => [...prev, newClass]);
-      setExpandedClasses(prev => new Set([...prev, newClass.id]));
-      toast({ title: "Class created", description: `"${classData.name}" has been created.` });
+  const handleSaveClass = async (classData: Omit<Class, "id"> & { id?: string }) => {
+    try {
+      if (classData.id) {
+        // Edit existing class - currently not implemented in backend
+        setClasses(prev => prev.map(c => c.id === classData.id ? { ...c, ...classData } as Class : c));
+        toast.success(t("class.updated"), { description: t("class.updated.desc").replace("{name}", classData.name) });
+      } else {
+        // Create new class
+        const response = await createClass({
+          name: classData.name,
+          description: classData.description,
+          color: classData.color,
+        });
+        const newClass: Class = {
+          id: response.id,
+          name: response.name,
+          description: response.description,
+          color: response.color,
+          level: response.level,
+        };
+        setClasses(prev => [...prev, newClass]);
+        setExpandedClasses(prev => new Set([...prev, newClass.id]));
+        toast.success(t("class.created"), { description: t("class.created.desc").replace("{name}", classData.name) });
+      }
+      setClassToEdit(null);
+    } catch (error) {
+      console.error("Failed to save class:", error);
+      toast.error(t("class.createError"));
     }
-    setClassToEdit(null);
   };
 
-  const handleDeleteClass = () => {
+  const handleDeleteClass = async () => {
     if (!classToDelete) return;
     
-    setClasses(prev => prev.filter(c => c.id !== classToDelete.id));
-    setExpandedClasses(prev => {
-      const next = new Set(prev);
-      next.delete(classToDelete.id);
-      return next;
-    });
-    toast({ title: "Class deleted", description: `"${classToDelete.name}" has been deleted.` });
-    setClassToDelete(null);
-    setDeleteDialogOpen(false);
+    try {
+      await deleteClass(classToDelete.id);
+      setClasses(prev => prev.filter(c => c.id !== classToDelete.id));
+      setExpandedClasses(prev => {
+        const next = new Set(prev);
+        next.delete(classToDelete.id);
+        return next;
+      });
+      toast.success(t("class.deleted"), { description: t("class.deleted.desc").replace("{name}", classToDelete.name) });
+      setClassToDelete(null);
+      setDeleteDialogOpen(false);
+    } catch (error) {
+      console.error("Failed to delete class:", error);
+      toast.error(t("class.deleteError"));
+    }
   };
 
   const openEditDialog = (cls: Class, e: React.MouseEvent) => {
@@ -269,18 +348,27 @@ const Students = () => {
     setDeleteDialogOpen(true);
   };
 
-  const handleMoveStudent = (studentId: string, newClassId: string) => {
+  const handleMoveStudent = async (studentId: string, newClassId: string) => {
     const student = students.find(s => s.id === studentId);
     const newClass = classes.find(c => c.id === newClassId);
     if (!student || !newClass) return;
     
-    setStudents(prev => prev.map(s => 
-      s.id === studentId ? { ...s, classId: newClassId } : s
-    ));
-    toast({ 
-      title: "Student moved", 
-      description: `${student.name} has been moved to ${newClass.name}.` 
-    });
+    try {
+      // Get the current class of the student
+      const currentClass = classes.find(c => c.id === student.classId);
+      if (!currentClass) return;
+      
+      // Call the API to update the student's class
+      await updateStudentInClass(currentClass.id, studentId, { class_id: newClassId });
+      
+      setStudents(prev => prev.map(s => 
+        s.id === studentId ? { ...s, classId: newClassId } : s
+      ));
+      toast.success(t("students.moveSuccess").replace("{name}", student.name).replace("{class}", newClass.name));
+    } catch (error) {
+      console.error("Failed to move student:", error);
+      toast.error("Failed to move student to class");
+    }
   };
 
   const getTrendIcon = (trend: Student["trend"]) => {
@@ -294,25 +382,14 @@ const Students = () => {
     }
   };
 
-  const getStatusBadge = (status: Student["status"]) => {
-    switch (status) {
-      case "active":
-        return <Badge className="bg-success/10 text-success border-success/20">Active</Badge>;
-      case "inactive":
-        return <Badge variant="secondary" className="bg-muted text-muted-foreground">Inactive</Badge>;
-      case "new":
-        return <Badge className="bg-info/10 text-info border-info/20">New</Badge>;
-    }
-  };
-
   const getLevelBadge = (level: string) => {
     switch (level) {
-      case "Beginner":
-        return <Badge variant="outline" className="border-warning/50 text-warning">Beginner</Badge>;
-      case "Intermediate":
-        return <Badge variant="outline" className="border-primary/50 text-primary">Intermediate</Badge>;
-      case "Advanced":
-        return <Badge variant="outline" className="border-success/50 text-success">Advanced</Badge>;
+      case StudentLevel.beginner:
+        return <Badge variant="outline" className="border-warning/50 text-warning">{t("level.beginner")}</Badge>;
+      case StudentLevel.intermediate:
+        return <Badge variant="outline" className="border-primary/50 text-primary">{t("level.intermediate")}</Badge>;
+      case StudentLevel.advanced:
+        return <Badge variant="outline" className="border-success/50 text-success">{t("level.advanced")}</Badge>;
       default:
         return <Badge variant="outline">{level}</Badge>;
     }
@@ -336,8 +413,8 @@ const Students = () => {
         {/* Header */}
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
-            <h1 className="text-2xl font-bold text-foreground">Students</h1>
-            <p className="text-muted-foreground">Manage and track your students' progress</p>
+            <h1 className="text-2xl font-bold text-foreground">{t("students.title")}</h1>
+            <p className="text-muted-foreground">{t("students.description")}</p>
           </div>
           <div className="flex gap-2">
             <Button 
@@ -345,11 +422,11 @@ const Students = () => {
               onClick={() => { setClassToEdit(null); setClassDialogOpen(true); }}
             >
               <Plus className="h-4 w-4 mr-2" />
-              Add Class
+              {t("students.addClass")}
             </Button>
             <Button onClick={() => setInviteDialogOpen(true)}>
               <Plus className="h-4 w-4 mr-2" />
-              Add Student
+              {t("students.addStudent")}
             </Button>
           </div>
         </div>
@@ -359,7 +436,7 @@ const Students = () => {
           <div className="relative flex-1 max-w-md">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <Input
-              placeholder="Search students..."
+              placeholder={t("students.search")}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="pl-10"
@@ -368,10 +445,10 @@ const Students = () => {
           <div className="flex flex-wrap gap-3">
             <Select value={classFilter} onValueChange={setClassFilter}>
               <SelectTrigger className="w-[180px]">
-                <SelectValue placeholder="Class" />
+                <SelectValue placeholder={t("students.filterClass")} />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="all">All Classes</SelectItem>
+                <SelectItem value="all">{t("students.allClasses")}</SelectItem>
                 {classes.map(cls => (
                   <SelectItem key={cls.id} value={cls.id}>{cls.name}</SelectItem>
                 ))}
@@ -379,90 +456,99 @@ const Students = () => {
             </Select>
             <Select value={levelFilter} onValueChange={setLevelFilter}>
               <SelectTrigger className="w-[140px]">
-                <SelectValue placeholder="Level" />
+                <SelectValue placeholder={t("students.filterLevel")} />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="all">All Levels</SelectItem>
-                <SelectItem value="Beginner">Beginner</SelectItem>
-                <SelectItem value="Intermediate">Intermediate</SelectItem>
-                <SelectItem value="Advanced">Advanced</SelectItem>
+                <SelectItem value="all">{t("students.allLevels")}</SelectItem>
+                <SelectItem value={StudentLevel.beginner}>{t("level.beginner")}</SelectItem>
+                <SelectItem value={StudentLevel.intermediate}>{t("level.intermediate")}</SelectItem>
+                <SelectItem value={StudentLevel.advanced}>{t("level.advanced")}</SelectItem>
               </SelectContent>
             </Select>
             <Select value={statusFilter} onValueChange={setStatusFilter}>
               <SelectTrigger className="w-[140px]">
-                <SelectValue placeholder="Status" />
+                <SelectValue placeholder={t("students.filterStatus")} />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="all">All Status</SelectItem>
-                <SelectItem value="active">Active</SelectItem>
-                <SelectItem value="inactive">Inactive</SelectItem>
-                <SelectItem value="new">New</SelectItem>
+                <SelectItem value="all">{t("students.allStatus")}</SelectItem>
+                <SelectItem value="active">{t("students.statusActive")}</SelectItem>
+                <SelectItem value="inactive">{t("students.statusInactive")}</SelectItem>
               </SelectContent>
             </Select>
           </div>
         </div>
 
-        {/* Grouped by Class */}
+      {/* Grouped by Class */}
         <div className="space-y-4">
-          {classes.map(cls => {
-            const classStudents = studentsByClass[cls.id] || [];
-            const isExpanded = expandedClasses.has(cls.id);
+          {loadingClasses ? (
+            <div className="flex items-center justify-center p-8 text-muted-foreground">
+              {t("common.loading")}
+            </div>
+          ) : classes.length === 0 ? (
+            <div className="text-center p-8 text-muted-foreground">
+              {t("class.noClasses")}
+            </div>
+          ) : (
+            classes
+              .filter(cls => classFilter === "all" || cls.id === classFilter)
+              .map(cls => {
+              const classStudents = studentsByClass[cls.id] || [];
+              const isExpanded = expandedClasses.has(cls.id);
 
-            return (
-              <Collapsible key={cls.id} open={isExpanded} onOpenChange={() => toggleClass(cls.id)}>
-                <div className="rounded-xl border border-border bg-card shadow-card overflow-hidden">
-                  <CollapsibleTrigger asChild>
-                    <div className="flex items-center justify-between p-4 cursor-pointer hover:bg-muted/30 transition-colors">
-                      <div className="flex items-center gap-3">
-                        <div className={`w-3 h-3 rounded-full ${cls.color}`} />
-                        <div>
-                          <h3 className="font-semibold text-foreground">{cls.name}</h3>
-                          <p className="text-sm text-muted-foreground">{cls.description}</p>
+              return (
+                <Collapsible key={cls.id} open={isExpanded} onOpenChange={() => toggleClass(cls.id)}>
+                  <div className="rounded-xl border border-border bg-card shadow-card overflow-hidden">
+                    <CollapsibleTrigger asChild>
+                      <div className="flex items-center justify-between p-4 cursor-pointer hover:bg-muted/30 transition-colors">
+                        <div className="flex items-center gap-3">
+                          <div className={`w-3 h-3 rounded-full ${cls.color}`} />
+                          <div>
+                            <h3 className="font-semibold text-foreground">{cls.name}</h3>
+                            <p className="text-sm text-muted-foreground">{cls.description}</p>
+                          </div>
+                        </div>
+                        <div className="flex items-center gap-3">
+                          <div className="flex items-center gap-2 text-muted-foreground">
+                            <Users className="h-4 w-4" />
+                            <span className="text-sm font-medium">{t("students.studentCount").replace("{count}", String(classStudents.length))}</span>
+                          </div>
+                          <div className="flex items-center gap-1">
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              className="h-8 w-8"
+                              onClick={(e) => openEditDialog(cls, e)}
+                            >
+                              <Pencil className="h-4 w-4" />
+                            </Button>
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              className="h-8 w-8 text-destructive hover:text-destructive"
+                              onClick={(e) => openDeleteDialog(cls, e)}
+                            >
+                              <Trash2 className="h-4 w-4" />
+                            </Button>
+                          </div>
+                          {isExpanded ? (
+                            <ChevronDown className="h-5 w-5 text-muted-foreground" />
+                          ) : (
+                            <ChevronRight className="h-5 w-5 text-muted-foreground" />
+                          )}
                         </div>
                       </div>
-                      <div className="flex items-center gap-3">
-                        <div className="flex items-center gap-2 text-muted-foreground">
-                          <Users className="h-4 w-4" />
-                          <span className="text-sm font-medium">{classStudents.length} students</span>
-                        </div>
-                        <div className="flex items-center gap-1">
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            className="h-8 w-8"
-                            onClick={(e) => openEditDialog(cls, e)}
-                          >
-                            <Pencil className="h-4 w-4" />
-                          </Button>
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            className="h-8 w-8 text-destructive hover:text-destructive"
-                            onClick={(e) => openDeleteDialog(cls, e)}
-                          >
-                            <Trash2 className="h-4 w-4" />
-                          </Button>
-                        </div>
-                        {isExpanded ? (
-                          <ChevronDown className="h-5 w-5 text-muted-foreground" />
-                        ) : (
-                          <ChevronRight className="h-5 w-5 text-muted-foreground" />
-                        )}
-                      </div>
-                    </div>
-                  </CollapsibleTrigger>
+                    </CollapsibleTrigger>
                   <CollapsibleContent>
                     {classStudents.length > 0 ? (
                       <Table>
                         <TableHeader>
                           <TableRow className="bg-muted/50">
                             <TableHead className="font-semibold">Student</TableHead>
-                            <TableHead className="font-semibold">Level</TableHead>
-                            <TableHead className="font-semibold">Class</TableHead>
-                            <TableHead className="font-semibold">Progress</TableHead>
-                            <TableHead className="font-semibold">Lessons</TableHead>
-                            <TableHead className="font-semibold">Last Active</TableHead>
-                            <TableHead className="font-semibold">Status</TableHead>
+                            <TableHead className="font-semibold">{t("students.filterLevel")}</TableHead>
+                            <TableHead className="font-semibold">{t("students.filterClass")}</TableHead>
+                            <TableHead className="font-semibold">{t("students.progress")}</TableHead>
+                            <TableHead className="font-semibold">{t("students.lessonCount")}</TableHead>
+                            <TableHead className="font-semibold">{t("students.lastActive")}</TableHead>
                             <TableHead className="w-[50px]"></TableHead>
                           </TableRow>
                         </TableHeader>
@@ -524,7 +610,6 @@ const Students = () => {
                               <TableCell>
                                 <span className="text-muted-foreground">{student.lastActive}</span>
                               </TableCell>
-                              <TableCell>{getStatusBadge(student.status)}</TableCell>
                               <TableCell>
                                 <DropdownMenu>
                                   <DropdownMenuTrigger asChild onClick={(e) => e.stopPropagation()}>
@@ -534,11 +619,11 @@ const Students = () => {
                                   </DropdownMenuTrigger>
                                   <DropdownMenuContent align="end">
                                     <DropdownMenuItem onClick={(e) => { e.stopPropagation(); setSelectedStudent(student); }}>
-                                      View Profile
+                                      {t("students.viewProfile")}
                                     </DropdownMenuItem>
-                                    <DropdownMenuItem onClick={(e) => e.stopPropagation()}>Send Message</DropdownMenuItem>
-                                    <DropdownMenuItem onClick={(e) => e.stopPropagation()}>View Progress</DropdownMenuItem>
-                                    <DropdownMenuItem className="text-destructive" onClick={(e) => e.stopPropagation()}>Remove</DropdownMenuItem>
+                                    <DropdownMenuItem onClick={(e) => e.stopPropagation()}>{t("students.sendMessage")}</DropdownMenuItem>
+                                    <DropdownMenuItem onClick={(e) => e.stopPropagation()}>{t("students.viewProgress")}</DropdownMenuItem>
+                                    <DropdownMenuItem className="text-destructive" onClick={(e) => e.stopPropagation()}>{t("students.remove")}</DropdownMenuItem>
                                   </DropdownMenuContent>
                                 </DropdownMenu>
                               </TableCell>
@@ -548,19 +633,20 @@ const Students = () => {
                       </Table>
                     ) : (
                       <div className="p-6 text-center text-muted-foreground">
-                        No students in this class match the current filters
+                        {t("students.noStudents")}
                       </div>
                     )}
                   </CollapsibleContent>
                 </div>
               </Collapsible>
-            );
-          })}
+              );
+            })
+          )}
         </div>
 
         {/* Summary */}
         <div className="flex items-center justify-between text-sm text-muted-foreground">
-          <p>Showing {filteredStudents.length} of {students.length} students across {classes.length} classes</p>
+          <p>{t("students.showing").replace("{count}", String(filteredStudents.length)).replace("{total}", String(students.length)).replace("{classes}", String(classes.filter(cls => classFilter === "all" || cls.id === classFilter).length))}</p>
         </div>
       </div>
 
@@ -583,6 +669,8 @@ const Students = () => {
       <InviteStudentDialog
         open={inviteDialogOpen}
         onOpenChange={setInviteDialogOpen}
+        classes={classes}
+        selectedClass={classFilter !== "all" ? classFilter : undefined}
       />
     </DashboardLayout>
   );

@@ -48,7 +48,8 @@ interface Student {
   trend: "up" | "down" | "stable";
   lastActive: string;
   lessonsCompleted: number;
-  status: "active" | "inactive" | "new";
+  classId: string;
+  isActive: boolean;
 }
 
 interface StudentProfileProps {
@@ -156,17 +157,6 @@ export function StudentProfile({ student, onBack }: StudentProfileProps) {
     }
   };
 
-  const getStatusBadge = (status: Student["status"]) => {
-    switch (status) {
-      case "active":
-        return <Badge className="bg-success/10 text-success border-success/20">Active</Badge>;
-      case "inactive":
-        return <Badge variant="secondary" className="bg-muted text-muted-foreground">Inactive</Badge>;
-      case "new":
-        return <Badge className="bg-info/10 text-info border-info/20">New</Badge>;
-    }
-  };
-
   const getLevelBadge = (level: string) => {
     switch (level) {
       case "Beginner":
@@ -237,7 +227,6 @@ export function StudentProfile({ student, onBack }: StudentProfileProps) {
                   <h2 className="text-xl font-bold text-foreground">{student.name}</h2>
                   <div className="flex items-center gap-2 mt-1">
                     {getLevelBadge(student.level)}
-                    {getStatusBadge(student.status)}
                   </div>
                 </div>
                 <div className="space-y-1 text-sm text-muted-foreground">

@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { useLanguage } from "@/lib/LanguageProvider";
 import {
   Dialog,
   DialogContent,
@@ -10,6 +11,13 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Class } from "@/pages/Students";
 
 const colorOptions = [
@@ -36,6 +44,7 @@ export function ClassManagementDialog({
   classToEdit,
   onSave,
 }: ClassManagementDialogProps) {
+  const { t } = useLanguage();
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
   const [color, setColor] = useState("bg-blue-500");
@@ -60,6 +69,7 @@ export function ClassManagementDialog({
       name: name.trim(),
       description: description.trim(),
       color,
+      level: classToEdit?.level || "beginner",
     });
 
     onOpenChange(false);

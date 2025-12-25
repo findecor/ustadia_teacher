@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -18,36 +18,59 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "@/components/ui/sonner";
 import { useLanguage } from "@/lib/LanguageProvider";
+import { StudentLevel } from "@/pages/Students";
 import { Mail } from "lucide-react";
 
 interface InviteStudentDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onSuccess?: () => void;
+  classes?: { id: string; name: string }[];
+  selectedClass?: string;
 }
 
-export function InviteStudentDialog({ open, onOpenChange, onSuccess }: InviteStudentDialogProps) {
+export function InviteStudentDialog({ open, onOpenChange, onSuccess, classes = [], selectedClass }: InviteStudentDialogProps) {
   const { t } = useLanguage();
   const [loading, setLoading] = useState(false);
 
   const inviteSchema = z.object({
     studentEmail: z.string().email(t("validation.email.invalid")),
     message: z.string().min(1, "Message is required").max(500, "Message is too long"),
+    level: z.string().min(1, "Level is required"),
+    class_id: z.string().min(1, "Class is required"),
   });
 
   type InviteSchema = z.infer<typeof inviteSchema>;
+  const defaultClassId = selectedClass || (classes.length > 0 ? classes[0].id : "");
   const form = useForm<InviteSchema>({
     resolver: zodResolver(inviteSchema),
     defaultValues: {
       studentEmail: "",
       message: "",
+      level: StudentLevel.beginner,
+      class_id: defaultClassId,
     },
   });
+
+  // Update form when dialog opens or classes change
+  useEffect(() => {
+    if (open && classes.length > 0) {
+      const newDefaultClassId = selectedClass || classes[0].id;
+      form.setValue("class_id", newDefaultClassId);
+    }
+  }, [open, classes, selectedClass, form]);
 
   async function onSubmit(values: InviteSchema) {
     setLoading(true);
@@ -73,6 +96,8 @@ export function InviteStudentDialog({ open, onOpenChange, onSuccess }: InviteStu
         body: JSON.stringify({
           studentEmail: values.studentEmail,
           message: values.message,
+          level: values.level,
+          class_id: values.class_id,
         }),
       });
 
@@ -165,6 +190,54 @@ export function InviteStudentDialog({ open, onOpenChange, onSuccess }: InviteStu
                       disabled={loading}
                     />
                   </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            <FormField
+              control={form.control}
+              name="level"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>{t("students.filterLevel")}</FormLabel>
+                  <Select value={field.value} onValueChange={field.onChange} disabled={loading}>
+                    <FormControl>
+                      <SelectTrigger>
+                        <SelectValue />
+                      </SelectTrigger>
+                    </FormControl>
+                    <SelectContent>
+                      <SelectItem value={StudentLevel.beginner}>{t("level.beginner")}</SelectItem>
+                      <SelectItem value={StudentLevel.intermediate}>{t("level.intermediate")}</SelectItem>
+                      <SelectItem value={StudentLevel.advanced}>{t("level.advanced")}</SelectItem>
+                    </SelectContent>
+                  </Select>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            <FormField
+              control={form.control}
+              name="class_id"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>{t("students.filterClass")}</FormLabel>
+                  <Select value={field.value} onValueChange={field.onChange} disabled={loading}>
+                    <FormControl>
+                      <SelectTrigger>
+                        <SelectValue />
+                      </SelectTrigger>
+                    </FormControl>
+                    <SelectContent>
+                      {classes.map((cls) => (
+                        <SelectItem key={cls.id} value={cls.id}>
+                          {cls.name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
                   <FormMessage />
                 </FormItem>
               )}
