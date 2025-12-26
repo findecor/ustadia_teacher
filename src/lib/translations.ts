@@ -149,6 +149,7 @@ export const translations: Record<Language, Record<string, string>> = {
     "common.english": "English",
     "common.russian": "Русский",
     "common.uzbek": "Ўзбек",
+    "common.updatedAt": "Updated at",
     "level.beginner": "Beginner",
     "level.intermediate": "Intermediate",
     "level.advanced": "Advanced",
@@ -237,6 +238,11 @@ export const translations: Record<Language, Record<string, string>> = {
     "profile.updateError": "Failed to update profile",
     "profile.uploadError": "Failed to upload image",
     "profile.loadError": "Failed to load profile",
+
+    "units.title.one": "unit",
+    "units.title.many": "units",
+    "sections.title.one": "section",
+    "sections.title.many": "sections"
   },
 
   ru: {
@@ -387,6 +393,7 @@ export const translations: Record<Language, Record<string, string>> = {
     "common.english": "English",
     "common.russian": "Русский",
     "common.uzbek": "Ўзбек",
+    "common.updatedAt": "Обновлено в",
 
     // Student Levels
     "level.beginner": "Новичок",
@@ -477,6 +484,11 @@ export const translations: Record<Language, Record<string, string>> = {
     "profile.updateError": "Ошибка при обновлении профиля",
     "profile.uploadError": "Ошибка при загрузке изображения",
     "profile.loadError": "Ошибка при загрузке профиля",
+
+    "units.title.one": "раздел",
+    "units.title.many": "разделов",
+    "sections.title.one": "секция",
+    "sections.title.many": "секций",
   },
 
   uz: {
@@ -627,6 +639,7 @@ export const translations: Record<Language, Record<string, string>> = {
     "common.english": "English",
     "common.russian": "Русский",
     "common.uzbek": "Ўзбек",
+    "common.updatedAt": "Yangilangan",
 
     // Student Levels
     "level.beginner": "Boshlang'ich",
@@ -703,7 +716,7 @@ export const translations: Record<Language, Record<string, string>> = {
     "lessons.unit.description": "Darslarni tashkil etish uchun birliklari qo'shing",
     "lessons.unit.addFirst": "Birinchi birlikni qo'shish",
     "lessons.unit.loadError": "Birliklarni yuklashda xato",
-    
+
     // Teacher Profile
     "profile.title": "O'qituvchining profili",
     "profile.editProfile": "Profilni tahrirlash",
@@ -718,6 +731,11 @@ export const translations: Record<Language, Record<string, string>> = {
     "profile.updateError": "Profil yangilashda xato",
     "profile.uploadError": "Rasm yuklashda xato",
     "profile.loadError": "Profil yuklashda xato",
+
+    "units.title.one": "bo'lim",
+    "units.title.many": "bo'limlar",
+    "sections.title.one": "qism",
+    "sections.title.many": "qismlar",
   },
 };
 

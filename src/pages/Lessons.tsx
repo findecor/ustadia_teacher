@@ -5,6 +5,7 @@ import { Input } from "@/components/ui/input";
 import { Plus, Search, BookOpen, FolderOpen } from "lucide-react";
 import { MethodCard } from "@/components/lessons/MethodCard";
 import { CreateMethodDialog } from "@/components/lessons/CreateMethodDialog";
+import { EditMethodDialog } from "@/components/lessons/EditMethodDialog";
 import { MethodDetail } from "@/components/lessons/MethodDetail";
 import { toast } from "@/components/ui/sonner";
 import {
@@ -19,6 +20,8 @@ import type {
   Lesson as LessonResponse,
 } from "@/lib/methods";
 import { useLanguage } from "@/lib/LanguageProvider";
+import { set } from "react-hook-form";
+import { log } from "node:console";
 
 // Question types for sections
 export interface SectionQuestion {
@@ -133,6 +136,7 @@ export default function Lessons() {
   const [methods, setMethods] = useState<Method[]>([]);
   const [searchQuery, setSearchQuery] = useState("");
   const [isCreateOpen, setIsCreateOpen] = useState(false);
+  const [isEditOpen, setIsEditOpen] = useState(false);
   const [selectedMethodId, setSelectedMethodId] = useState<string | null>(null);
 
   const selectedMethod = methods.find((m) => m.id === selectedMethodId) ?? null;
@@ -212,21 +216,40 @@ export default function Lessons() {
     }
   };
 
-  const handleUpdateMethod = async (updatedMethod: Method) => {
+  const handleUpdateMethod = async (
+    input: Pick<Method, "id" | "title" | "description">
+  ) => {
+    setIsCreating(true);
+
     try {
-      await updateLesson(updatedMethod.id, {
-        name: updatedMethod.title,
-        description: updatedMethod.description,
+      const response = await updateLesson(input.id, {
+        name: input.title,
+        description: input.description,
       });
 
-      setMethods(
-        methods.map((m) => (m.id === updatedMethod.id ? updatedMethod : m))
+      setMethods((prev) =>
+        prev.map((m) =>
+          m.id === input.id
+            ? {
+                ...m,
+                title: input.title,
+                description: input.description,
+                updatedAt: response.updated_at,
+              }
+            : m
+        )
       );
-      setSelectedMethodId(updatedMethod.id);
       toast.success(t("lessons.lesson.updated"));
+
+      setIsEditOpen(false);
+      setSelectedMethodId(null);
     } catch (error) {
       toast.error(t("lessons.lesson.updateError"));
       console.error(error);
+    } finally {
+      setTimeout(() => {
+        setIsCreating(false);
+      }, 200);
     }
   };
 
@@ -250,7 +273,7 @@ export default function Lessons() {
     );
   }, []);
 
-  if (selectedMethod) {
+  if (selectedMethod && !isEditOpen) {
     return (
       <DashboardLayout>
         <MethodDetail
@@ -309,7 +332,10 @@ export default function Lessons() {
                 key={method.id}
                 method={method}
                 onClick={() => setSelectedMethodId(method.id)}
-                onEdit={() => setSelectedMethodId(method.id)}
+                onEdit={() => {
+                  setSelectedMethodId(method.id);
+                  setIsEditOpen(true);
+                }}
                 onDelete={handleDeleteMethod}
                 style={{ animationDelay: `${index * 50}ms` }}
               />
@@ -345,6 +371,17 @@ export default function Lessons() {
         open={isCreateOpen}
         onOpenChange={setIsCreateOpen}
         onCreate={handleCreateMethod}
+        isLoading={isCreating}
+      />
+
+      <EditMethodDialog
+        open={isEditOpen}
+        onOpenChange={() => {
+          setIsEditOpen(false);
+          setSelectedMethodId(null);
+        }}
+        method={selectedMethod}
+        onUpdate={handleUpdateMethod}
         isLoading={isCreating}
       />
     </DashboardLayout>

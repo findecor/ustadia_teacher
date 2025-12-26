@@ -60,7 +60,7 @@ export function MethodCard({ method, onClick, onEdit, onDelete, style }: MethodC
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end">
                   {onEdit && (
-                    <DropdownMenuItem onClick={(e) => {
+                    <DropdownMenuItem className="cursor-pointer" onClick={(e) => {
                       e.stopPropagation();
                       onEdit();
                     }}>
@@ -71,7 +71,7 @@ export function MethodCard({ method, onClick, onEdit, onDelete, style }: MethodC
                   {onEdit && onDelete && <DropdownMenuSeparator />}
                   {onDelete && (
                     <DropdownMenuItem
-                      className="text-destructive focus:text-destructive"
+                      className="cursor-pointer text-destructive focus:text-destructive"
                       onClick={(e) => {
                         e.stopPropagation();
                         setIsDeleteOpen(true);
@@ -91,16 +91,20 @@ export function MethodCard({ method, onClick, onEdit, onDelete, style }: MethodC
         <div className="flex items-center gap-4 text-sm text-muted-foreground">
           <div className="flex items-center gap-1.5">
             <Layers className="h-4 w-4" />
-            <span>{method.totalUnits} units</span>
+            <span>{method.totalUnits} {
+              method.totalUnits === 1 ? t("units.title.one") : t("units.title.many")
+            }</span>
           </div>
           <div className="flex items-center gap-1.5">
             <BookOpen className="h-4 w-4" />
-            <span>{method.totalSections} sections</span>
+            <span>{method.totalSections} {
+              method.totalSections === 1 ? t("sections.title.one") : t("sections.title.many")
+            }</span>
           </div>
         </div>
         <div className="mt-3 flex items-center gap-1.5 text-xs text-muted-foreground">
           <Calendar className="h-3.5 w-3.5" />
-          <span>Updated {formatDate(method.updatedAt)}</span>
+          <span>{t("common.updatedAt")} {formatDate(method.updatedAt)}</span>
         </div>
       </CardContent>
 

@@ -69,7 +69,7 @@ export function MethodDetail({
     };
 
     try {
-      const response = await createUnit({
+      await createUnit({
         title: unitData.title,
         description: unitData.description,
         lesson_id: method.id,
@@ -130,16 +130,17 @@ export function MethodDetail({
         }));
 
         response.data.map((item, index) => {
-          transformedUnits[index].sections = item.sections.map((section: Section) => ({
-            id: section.id,
-            title: section.title,
-            type: section.type,
-            content: section.content,
-            order: section.order_index,
-            resources: [],
-          }));
+          transformedUnits[index].sections = item.sections.map(
+            (section: Section) => ({
+              id: section.id,
+              title: section.title,
+              type: section.type,
+              content: section.content,
+              order: section.order_index,
+              resources: [],
+            })
+          );
         });
-
 
         onSetUnits(method.id, transformedUnits);
       } catch (error) {
