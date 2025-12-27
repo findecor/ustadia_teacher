@@ -1,8 +1,8 @@
 import { useLanguage } from "@/lib/LanguageProvider";
 import { CreateLessonData } from "@/lib/api/types";
 import { BookOpen } from "lucide-react";
-import { Lesson } from "./types";
-import { LessonCard } from "@/components/lessons/LessonCard";
+import { Lesson } from "../types";
+import { LessonCard } from "@/components/lessons/ui/LessonCard";
 
 interface Props {
   lessons: Lesson[];

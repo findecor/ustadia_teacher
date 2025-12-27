@@ -12,7 +12,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { useLanguage } from "@/lib/LanguageProvider";
-import { Lesson } from "@/pages/lessons/types";
+import { Lesson } from "@/components/lessons/types";
 
 interface CreateLessonDialogProps {
   open: boolean;

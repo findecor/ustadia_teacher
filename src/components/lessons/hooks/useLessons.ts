@@ -5,7 +5,7 @@ import {
   LessonResponse,
   UpdateLessonData,
 } from "@/lib/api/types";
-import { Lesson } from "./types";
+import { Lesson } from "../types";
 
 function mapLesson(lesson: LessonResponse): Lesson {
   return {

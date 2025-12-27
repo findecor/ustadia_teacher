@@ -1,14 +1,14 @@
 import { useState, useEffect } from "react";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
-import { useLessons } from "./useLessons";
-import { LessonsList } from "./LessonsList";
+import { useLessons } from "@/components/lessons/hooks/useLessons";
+import { LessonsList } from "../ui/LessonsList";
 import { Plus, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useLanguage } from "@/lib/LanguageProvider";
-import { EditLessonDialog } from "@/components/lessons/EditLessonDialog";
-import { CreateLessonDialog } from "@/components/lessons/CreateLessonDialog";
-import { Lesson } from "./types";
+import { EditLessonDialog } from "@/components/lessons/ui/EditLessonDialog";
+import { CreateLessonDialog } from "@/components/lessons/ui/CreateLessonDialog";
+import { Lesson } from "../types";
 import { useDebounce } from "@/hooks/use-debounce";
 import { toast } from "@/components/ui/sonner";
 

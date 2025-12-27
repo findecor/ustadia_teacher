@@ -4,20 +4,13 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Plus, Search, BookOpen, FolderOpen } from "lucide-react";
 import { MethodCard } from "@/components/lessons/MethodCard";
-import { CreateMethodDialog } from "@/components/lessons/CreateMethodDialog";
-import { EditMethodDialog } from "@/components/lessons/EditLessonDialog";
-import { MethodDetail } from "@/components/lessons/MethodDetail";
+import { MethodDetail } from "@/components/lessons/ui/LessonDetail";
 import { toast } from "@/components/ui/sonner";
 import {
   getLessons,
   createLesson,
   updateLesson,
   deleteLesson,
-} from "@/lib/methods";
-import type {
-  CreateLessonData,
-  UpdateLessonData,
-  Lesson as LessonResponse,
 } from "@/lib/methods";
 import { useLanguage } from "@/lib/LanguageProvider";
 import { set } from "react-hook-form";
@@ -366,24 +359,6 @@ export default function Lessons() {
           </div>
         )}
       </div>
-
-      <CreateMethodDialog
-        open={isCreateOpen}
-        onOpenChange={setIsCreateOpen}
-        onCreate={handleCreateMethod}
-        isLoading={isCreating}
-      />
-
-      <EditMethodDialog
-        open={isEditOpen}
-        onOpenChange={() => {
-          setIsEditOpen(false);
-          setSelectedMethodId(null);
-        }}
-        method={selectedMethod}
-        onUpdate={handleUpdateMethod}
-        isLoading={isCreating}
-      />
     </DashboardLayout>
   );
 }

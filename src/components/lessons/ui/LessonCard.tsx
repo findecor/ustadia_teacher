@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import {
   BookOpen,
@@ -28,8 +29,9 @@ import {
 } from "@/components/ui/alert-dialog";
 import { useLanguage } from "@/lib/LanguageProvider";
 import { cn, formatDate } from "@/lib/utils";
-import { Lesson } from "@/pages/lessons/types";
+import { Lesson } from "@/components/lessons/types";
 import { toast } from "@/components/ui/sonner";
+import { DeleteLessonDialog } from "./DeleteLessonDialog";
 
 interface LessonCardProps {
   lesson: Lesson;
@@ -44,6 +46,7 @@ export function LessonCard({
   onDelete,
   style,
 }: LessonCardProps) {
+  const navigate = useNavigate();
   const { t } = useLanguage();
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
@@ -74,6 +77,7 @@ export function LessonCard({
         "cursor-pointer transition-all duration-200 hover:shadow-card-hover hover:-translate-y-1",
         "animate-fadeIn"
       )}
+      onClick={() => navigate(`/lessons/${lesson.id}`)}
       style={style}
     >
       <CardHeader className="pb-3">
@@ -158,35 +162,12 @@ export function LessonCard({
         </div>
       </CardContent>
 
-      <AlertDialog open={isDeleteOpen} onOpenChange={setIsDeleteOpen}>
-        <AlertDialogContent onClick={(e) => e.stopPropagation()}>
-          <AlertDialogHeader>
-            <AlertDialogTitle>
-              {t("lessons.dialog.deleteTitle") || "Delete Method"}
-            </AlertDialogTitle>
-            <AlertDialogDescription>
-              {t("lessons.dialog.deleteDescription") ||
-                `Are you sure you want to delete "${lesson.title}"? This will remove all units and sections. This action cannot be undone.`}
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>{t("common.cancel")}</AlertDialogCancel>
-            <AlertDialogAction disabled={isDeleting} asChild>
-              <button
-                className="bg-destructive text-destructive-foreground hover:bg-destructive/90 px-4 py-2 rounded"
-                onClick={async (e) => {
-                  e.preventDefault();
-                  handleDelete();
-                }}
-              >
-                {isDeleting
-                  ? t("common.deleting") || "Deleting..."
-                  : t("common.delete") || "Delete"}
-              </button>
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+      <DeleteLessonDialog  
+        open={isDeleteOpen}
+        onOpenChange={setIsDeleteOpen}
+        isDeleting={isDeleting}
+        onDelete={handleDelete}
+      />
     </Card>
   );
 }

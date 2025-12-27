@@ -1,4 +1,3 @@
-import React from "react";
 import { useLanguage } from "@/lib/LanguageProvider";
 
 export default function FullPageLoader({ messageKey = "common.loading" }: { messageKey?: string }) {

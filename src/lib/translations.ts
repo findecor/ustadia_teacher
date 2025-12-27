@@ -639,7 +639,7 @@ export const translations: Record<Language, Record<string, string>> = {
     "common.delete": "O'chirish",
     "common.deleting": "O'chirilmoqda...",
     "common.error": "Xato",
-    "common.loading": "Yuklanyapti...",
+    "common.loading": "Yuklanmoqda...",
     "common.sending": "Yuborilanyapti...",
     "common.verifying": "Tekshirilanyapti...",
     "common.resetting": "Tiklanyapti...",

@@ -1,0 +1,115 @@
+import { RouteObject } from "react-router-dom";
+import ProtectedRoute from "@/components/ProtectedRoute";
+
+import Index from "./pages/Index";
+import Students from "./pages/Students";
+import LessonsPage from "./pages/lessons/Lessons.page";
+import LessonPage from "./pages/lessons/Lesson.page";
+import Assignments from "./pages/Assignments";
+import Reports from "./pages/Reports";
+import AIResearch from "./pages/AIResearch";
+import TeacherProfile from "./pages/TeacherProfile";
+import QuestionsBank from "./pages/QuestionsBank";
+import Practice from "./pages/Practice";
+import NotFound from "./pages/NotFound";
+
+import Register from "./pages/Register";
+import Verify from "./pages/Verify";
+import Login from "./pages/Login";
+import ForgotPassword from "./pages/ForgotPassword";
+import ResetPassword from "./pages/ResetPassword";
+
+const routes: RouteObject[] = [
+  {
+    path: "/",
+    element: (
+      <ProtectedRoute>
+        <Index />
+      </ProtectedRoute>
+    ),
+  },
+  {
+    path: "/students",
+    element: (
+      <ProtectedRoute>
+        <Students />
+      </ProtectedRoute>
+    ),
+  },
+  {
+    path: "/ai-research",
+    element: (
+      <ProtectedRoute>
+        <AIResearch />
+      </ProtectedRoute>
+    ),
+  },
+  {
+    path: "/lessons",
+    element: (
+      <ProtectedRoute>
+        <LessonsPage />
+      </ProtectedRoute>
+    ),
+  },
+  {
+    path: "/lessons/:id",
+    element: (
+      <ProtectedRoute>
+        <LessonPage />
+      </ProtectedRoute>
+    ),
+  },
+  {
+    path: "/assignments",
+    element: (
+      <ProtectedRoute>
+        <Assignments />
+      </ProtectedRoute>
+    ),
+  },
+  {
+    path: "/reports",
+    element: (
+      <ProtectedRoute>
+        <Reports />
+      </ProtectedRoute>
+    ),
+  },
+  {
+    path: "/profile",
+    element: (
+      <ProtectedRoute>
+        <TeacherProfile />
+      </ProtectedRoute>
+    ),
+  },
+  {
+    path: "/questions-bank",
+    element: (
+      <ProtectedRoute>
+        <QuestionsBank />
+      </ProtectedRoute>
+    ),
+  },
+  {
+    path: "/practice",
+    element: (
+      <ProtectedRoute>
+        <Practice />
+      </ProtectedRoute>
+    ),
+  },
+
+  // Authentication routes
+  { path: "/auth/register", element: <Register /> },
+  { path: "/auth/verify", element: <Verify /> },
+  { path: "/auth/login", element: <Login /> },
+  { path: "/auth/forgot-password", element: <ForgotPassword /> },
+  { path: "/auth/reset-password", element: <ResetPassword /> },
+
+  // Catch-all
+  { path: "*", element: <NotFound /> },
+];
+
+export default routes;
