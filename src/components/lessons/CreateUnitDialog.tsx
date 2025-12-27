@@ -11,13 +11,15 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { Unit } from "@/lib/api/types";
+import { UnitResponse } from "@/lib/api/types";
 import { useLanguage } from "@/lib/LanguageProvider";
 
 interface CreateUnitDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  onCreate: (unit: Pick<Unit, "title" | "description">) => Promise<void>;
+  onCreate: (
+    unit: Pick<UnitResponse, "title" | "description">
+  ) => Promise<void>;
 }
 
 export function CreateUnitDialog({

@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { useLessons } from "@/components/lessons/hooks/useLessons";
 import { LessonsList } from "../ui/LessonsList";
-import { Plus, Search } from "lucide-react";
+import { Plus, Search, BookOpen } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useLanguage } from "@/lib/LanguageProvider";
@@ -121,16 +121,46 @@ export function LessonsContainer() {
         </div>
 
         {/* Lessons List */}
-        <LessonsList
-          lessons={lessons}
-          isLoading={isLoading}
-          onCreate={createLesson}
-          onDelete={deleteLesson}
-          onEdit={(lesson) => {
-            setSelectedLesson(lesson);
-            setIsEditOpen(true);
-          }}
-        />
+        {isLoading ? (
+          <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-border bg-card/50 py-16">
+            <div className="rounded-full bg-muted p-4 animate-pulse">
+              <BookOpen className="h-8 w-8 text-muted-foreground" />
+            </div>
+            <h3 className="mt-4 text-lg font-medium text-foreground">
+              {t("common.loading")}
+            </h3>
+          </div>
+        ) : lessons.length === 0 ? (
+          <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-border bg-card/50 py-12">
+            <div className="rounded-full bg-muted p-3">
+              <BookOpen className="h-6 w-6 text-muted-foreground" />
+            </div>
+            <h3 className="mt-3 font-medium text-foreground">
+              {t("lessons.noLessons")}
+            </h3>
+            <p className="mt-1 text-sm text-muted-foreground">
+              {t("lessons.noLessons.empty")}
+            </p>
+            <Button
+              onClick={() => setIsCreateOpen(true)}
+              className="mt-4 gap-2"
+              size="sm"
+            >
+              <Plus className="h-4 w-4" />
+              {t("lessons.createLesson")}
+            </Button>
+          </div>
+        ) : (
+          <LessonsList
+            lessons={lessons}
+            onCreate={createLesson}
+            onDelete={deleteLesson}
+            onEdit={(lesson) => {
+              setSelectedLesson(lesson);
+              setIsEditOpen(true);
+            }}
+          />
+        )}
       </div>
 
       <EditLessonDialog

@@ -1,6 +1,27 @@
 import { useEffect, useState, useCallback } from "react";
 import { unitsApi } from "@/lib/api/units";
-import { Unit, CreateUnitData } from "@/lib/api/types";
+import { UnitResponse, CreateUnitData } from "@/lib/api/types";
+import { Unit } from "../types";
+
+function mapUnit(unit: UnitResponse): Unit {
+  return {
+    id: unit.id,
+    title: unit.title,
+    description: unit.description,
+    orderIndex: unit.order_index ?? 0,
+    isPublic: unit.ispublic,
+    teacherId: unit.teacher_id,
+    totalSections: unit.totalSections,
+    createdAt: unit.created_at,
+    sections: unit.sections.map((section) => ({
+      id: section.id,
+      type: section.type,
+      title: section.title,
+      content: section.content,
+      orderIndex: section.order_index ?? 0,
+    })),
+  };
+}
 
 export function useUnits(lessonId: string) {
   const [units, setUnits] = useState<Unit[]>([]);
@@ -12,7 +33,7 @@ export function useUnits(lessonId: string) {
     setIsLoading(true);
     try {
       const res = await unitsApi.getByLesson(lessonId);
-      setUnits(res.data);
+      setUnits(res.data.map(mapUnit));
     } finally {
       setIsLoading(false);
     }
@@ -23,8 +44,9 @@ export function useUnits(lessonId: string) {
   }, [load]);
 
   const createUnit = async (data: CreateUnitData) => {
-    await unitsApi.create(data);
-    load();
+    const unit = await unitsApi.create(data);
+
+    setUnits((prev) => [mapUnit(unit), ...prev]);
   };
 
   const deleteUnit = async (id: string) => {

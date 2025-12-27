@@ -24,17 +24,16 @@ export interface GetLessonsParams {
   search?: string;
 }
 
-export interface Unit {
+export interface UnitResponse {
   id: string;
   title: string;
   description: string;
   order_index: number | null;
   created_at: string;
-  updated_at?: string;
   ispublic: boolean;
   teacher_id: string;
   sections: Section[];
-  totalSections: number | string;
+  totalSections: number;
 }
 
 export type SectionType =

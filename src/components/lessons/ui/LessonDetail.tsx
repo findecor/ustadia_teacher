@@ -28,12 +28,10 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import type { Method, Unit } from "@/pages/Lessons";
-import { UnitCard } from "../UnitCard";
+import { UnitCard } from "./UnitCard";
 import { CreateUnitDialog } from "../CreateUnitDialog";
 import { UnitDetail } from "../UnitDetail";
 import { ResourceUploadDialog } from "../ResourceUploadDialog";
-import { createUnit, getUnits, deleteUnit, Section } from "@/lib/methods";
 import { useLanguage } from "@/lib/LanguageProvider";
 import { toast } from "@/components/ui/sonner";
 import { useNavigate, useParams } from "react-router-dom";
@@ -61,6 +59,9 @@ export function LessonDetail() {
   const [isDeleting, setIsDeleting] = useState(false);
   const [isEditOpen, setIsEditOpen] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
+  const maxOrderIndex = units.length
+    ? Math.max(...units.map((u) => u.orderIndex))
+    : 0;
 
   const handleDelete = async () => {
     setIsDeleting(true);
@@ -106,7 +107,7 @@ export function LessonDetail() {
         title: unitData.title,
         description: unitData.description,
         lesson_id: id,
-        order_index: units.length + 1,
+        order_index: maxOrderIndex + 1,
       });
 
       toast.success(t("unit.created"));
@@ -324,15 +325,11 @@ export function LessonDetail() {
           </div>
         ) : units.length > 0 ? (
           <div className="grid gap-4">
-            {units.map((unit, index) => (
-              <div>{unit.id}</div>
-              // <UnitCard
-              //   key={unit.id}
-              //   unit={unit}
-              //   index={index + 1}
-              //   onClick={() => setSelectedUnit(unit)}
-              // />
-            ))}
+            {[...units]
+              .sort((a, b) => (a.orderIndex ?? 0) - (b.orderIndex ?? 0))
+              .map((unit, index) => (
+                <UnitCard key={unit.id} unit={unit} index={index + 1} />
+              ))}
           </div>
         ) : (
           <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-border bg-card/50 py-12">
