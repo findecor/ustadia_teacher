@@ -17,16 +17,6 @@ import {
   DropdownMenuTrigger,
   DropdownMenuSeparator,
 } from "@/components/ui/dropdown-menu";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
 import { useLanguage } from "@/lib/LanguageProvider";
 import { cn, formatDate } from "@/lib/utils";
 import { Lesson } from "@/components/lessons/types";
@@ -140,8 +130,8 @@ export function LessonCard({
             <span>
               {lesson.totalUnits}{" "}
               {lesson.totalUnits === 1
-                ? t("units.title.one")
-                : t("units.title.many")}
+                ? t("unit.title.one")
+                : t("unit.title.many")}
             </span>
           </div>
           <div className="flex items-center gap-1.5">

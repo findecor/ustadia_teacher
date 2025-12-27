@@ -92,7 +92,7 @@ export function MethodCard({ method, onClick, onEdit, onDelete, style }: MethodC
           <div className="flex items-center gap-1.5">
             <Layers className="h-4 w-4" />
             <span>{method.totalUnits} {
-              method.totalUnits === 1 ? t("units.title.one") : t("units.title.many")
+              method.totalUnits === 1 ? t("unit.title.one") : t("unit.title.many")
             }</span>
           </div>
           <div className="flex items-center gap-1.5">

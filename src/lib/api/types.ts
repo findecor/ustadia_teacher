@@ -65,8 +65,8 @@ export interface UpdateLessonData {
 export interface CreateUnitData {
   title: string;
   description: string;
-  order_index: number;
   lesson_id: string;
+  order_index: number;
 }
 
 export interface CreateSectionData {

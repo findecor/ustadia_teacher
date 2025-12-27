@@ -11,21 +11,31 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import type { Unit } from "@/pages/Lessons";
+import { Unit } from "@/lib/api/types";
+import { useLanguage } from "@/lib/LanguageProvider";
 
 interface CreateUnitDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  onCreate: (unit: Omit<Unit, "id" | "sections" | "order">) => Promise<void>;
+  onCreate: (unit: Pick<Unit, "title" | "description">) => Promise<void>;
 }
 
-export function CreateUnitDialog({ open, onOpenChange, onCreate }: CreateUnitDialogProps) {
+export function CreateUnitDialog({
+  open,
+  onOpenChange,
+  onCreate,
+}: CreateUnitDialogProps) {
+  const { t } = useLanguage();
+
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
+  const [isCreating, setIsCreating] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!title.trim()) return;
+    if (!title.trim() && !description.trim()) return;
+
+    setIsCreating(true);
 
     await onCreate({
       title: title.trim(),
@@ -34,6 +44,10 @@ export function CreateUnitDialog({ open, onOpenChange, onCreate }: CreateUnitDia
 
     setTitle("");
     setDescription("");
+
+    setTimeout(() => {
+      setIsCreating(false);
+    }, 150);
   };
 
   return (
@@ -41,14 +55,14 @@ export function CreateUnitDialog({ open, onOpenChange, onCreate }: CreateUnitDia
       <DialogContent className="sm:max-w-md">
         <form onSubmit={handleSubmit}>
           <DialogHeader>
-            <DialogTitle>Add New Unit</DialogTitle>
+            <DialogTitle>{t("unit.dialog.title")}</DialogTitle>
             <DialogDescription>
-              Create a unit to organize sections of your lesson.
+              {t("unit.dialog.description")}
             </DialogDescription>
           </DialogHeader>
           <div className="grid gap-4 py-4">
             <div className="grid gap-2">
-              <Label htmlFor="unit-title">Title</Label>
+              <Label htmlFor="unit-title">{t("unit.dialog.name.label")}</Label>
               <Input
                 id="unit-title"
                 placeholder="e.g., Introduction to Tenses"
@@ -58,7 +72,9 @@ export function CreateUnitDialog({ open, onOpenChange, onCreate }: CreateUnitDia
               />
             </div>
             <div className="grid gap-2">
-              <Label htmlFor="unit-description">Description</Label>
+              <Label htmlFor="unit-description">
+                {t("unit.dialog.description.label")}
+              </Label>
               <Textarea
                 id="unit-description"
                 placeholder="What will students learn in this unit?"
@@ -69,11 +85,18 @@ export function CreateUnitDialog({ open, onOpenChange, onCreate }: CreateUnitDia
             </div>
           </div>
           <DialogFooter>
-            <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
-              Cancel
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => onOpenChange(false)}
+            >
+              {t("common.cancel")}
             </Button>
-            <Button type="submit" disabled={!title.trim()}>
-              Add Unit
+            <Button
+              type="submit"
+              disabled={!title.trim() || !description.trim() || isCreating}
+            >
+              {isCreating ? t("common.creating") : t("lessons.unit.add")}
             </Button>
           </DialogFooter>
         </form>

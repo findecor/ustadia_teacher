@@ -1,5 +1,4 @@
 import { useState, useEffect } from "react";
-import { useLesson } from "@/components/lessons/hooks/useLesson";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -40,27 +39,21 @@ import { toast } from "@/components/ui/sonner";
 import { useNavigate, useParams } from "react-router-dom";
 import { DeleteLessonDialog } from "./DeleteLessonDialog";
 import { EditLessonDialog } from "@/components/lessons/ui/EditLessonDialog";
+import { useLesson } from "@/components/lessons/hooks/useLesson";
+import { useUnits } from "@/components/lessons/hooks/useUnits";
 
-interface LessonDetailProps {
-  method: Method;
-  onBack: () => void;
-  onUpdate: (method: Method) => void;
-  onDelete: (id: string) => void;
-  onSetUnits: (methodId: string, units: Unit[]) => void;
-}
-
-export function LessonDetail({
-  method,
-  onBack,
-  onUpdate,
-  onDelete,
-  onSetUnits,
-}: LessonDetailProps) {
+export function LessonDetail() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const { t } = useLanguage();
 
   const { lesson, isLoading, updateLesson, deleteLesson } = useLesson(id);
+  const {
+    units,
+    isLoading: isUnitsLoading,
+    createUnit,
+    deleteUnit,
+  } = useUnits(id);
 
   const [isCreateUnitOpen, setIsCreateUnitOpen] = useState(false);
   const [isUploadOpen, setIsUploadOpen] = useState(false);
@@ -104,35 +97,25 @@ export function LessonDetail({
     }
   };
 
-  // const handleCreateUnit = async (
-  //   unitData: Omit<Unit, "id" | "sections" | "order">
-  // ) => {
-  //   const newUnit: Unit = {
-  //     ...unitData,
-  //     id: Date.now().toString(),
-  //     sections: [],
-  //     order: method.units.length + 1,
-  //   };
+  const handleCreateUnit = async (unitData: {
+    title: string;
+    description: string;
+  }) => {
+    try {
+      await createUnit({
+        title: unitData.title,
+        description: unitData.description,
+        lesson_id: id,
+        order_index: units.length + 1,
+      });
 
-  //   try {
-  //     await createUnit({
-  //       title: unitData.title,
-  //       description: unitData.description,
-  //       lesson_id: method.id,
-  //       order_index: method.totalUnits + 1,
-  //     });
-
-  //     onUpdate({
-  //       ...method,
-  //       units: [...method.units, newUnit],
-  //       updatedAt: new Date().toISOString().split("T")[0],
-  //     });
-
-  //     setIsCreateUnitOpen(false);
-  //   } catch (error) {
-  //     console.error(error);
-  //   }
-  // };
+      toast.success(t("unit.created"));
+      setIsCreateUnitOpen(false);
+    } catch (error) {
+      toast.error(t("unit.createError"));
+      console.error(error);
+    }
+  };
 
   // const handleUpdateUnit = (updatedUnit: Unit) => {
   //   onUpdate({
@@ -221,19 +204,37 @@ export function LessonDetail({
   //   );
   // }
 
-  // if (isLoading) return <div>Loading...</div>;
-
-  if (!lesson && !isLoading) return <div>Lesson not found</div>;
+  if (!lesson && !isLoading)
+    return (
+      <div className="flex flex-col space-y-4">
+        <Button
+          variant="ghost"
+          size="icon"
+          onClick={() => navigate("/lessons")}
+          className="mt-1"
+        >
+          <ArrowLeft className="h-5 w-5" />
+        </Button>
+        <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-border bg-card/50 py-16">
+          <div className="rounded-full bg-muted p-4">
+            <BookOpen className="h-8 w-8 text-muted-foreground" />
+          </div>
+          <h3 className="mt-4 text-lg font-medium text-foreground">
+            {t("common.empty")}
+          </h3>
+        </div>
+      </div>
+    );
 
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+      <div className="flex flex-col sm:items-center gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div className="flex items-start gap-4">
           <Button
             variant="ghost"
             size="icon"
-            onClick={() => navigate(-1)}
+            onClick={() => navigate("/lessons")}
             className="mt-1"
           >
             <ArrowLeft className="h-5 w-5" />
@@ -261,14 +262,14 @@ export function LessonDetail({
           </div>
         </div>
         <div className="flex items-center gap-2 ml-12 sm:ml-0">
-          <Button
+          {/* <Button
             variant="outline"
             onClick={() => setIsUploadOpen(true)}
             className="gap-2"
           >
             <Upload className="h-4 w-4" />
             Upload Resource
-          </Button>
+          </Button> */}
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button variant="ghost" size="icon">
@@ -281,7 +282,7 @@ export function LessonDetail({
                 onClick={() => setIsEditOpen(true)}
               >
                 <Edit className="mr-2 h-4 w-4" />
-                Edit Details
+                {t("common.edit") || "Edit"}
               </DropdownMenuItem>
               <DropdownMenuSeparator />
               <DropdownMenuItem
@@ -289,7 +290,7 @@ export function LessonDetail({
                 onClick={() => setIsDeleteOpen(true)}
               >
                 <Trash2 className="mr-2 h-4 w-4" />
-                Delete Method
+                {t("common.delete") || "Delete"}
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
@@ -297,49 +298,52 @@ export function LessonDetail({
       </div>
 
       {/* Units Section */}
-      {/* <div className="space-y-4">
+      <div className="space-y-4">
         <div className="flex items-center justify-between">
-          <h2 className="text-lg font-semibold text-foreground">Units</h2>
+          <h2 className="text-lg font-semibold text-foreground">
+            {t("units")}
+          </h2>
           <Button
             onClick={() => setIsCreateUnitOpen(true)}
             size="sm"
             className="gap-2"
           >
             <Plus className="h-4 w-4" />
-            Add Unit
+            {t("lessons.unit.add")}
           </Button>
         </div>
 
-        {isLoading ? (
+        {isUnitsLoading ? (
           <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-border bg-card/50 py-16">
             <div className="rounded-full bg-muted p-4 animate-pulse">
               <BookOpen className="h-8 w-8 text-muted-foreground" />
             </div>
-            <h3 className="mt-4 text-lg font-medium text-foreground">
+            <h3 className="mt-4 text-md font-medium text-foreground">
               {t("common.loading")}
             </h3>
           </div>
-        ) : method.units.length > 0 ? (
+        ) : units.length > 0 ? (
           <div className="grid gap-4">
-            {method.units
-              .sort((a, b) => a.order - b.order)
-              .map((unit, index) => (
-                <UnitCard
-                  key={unit.id}
-                  unit={unit}
-                  index={index + 1}
-                  onClick={() => setSelectedUnit(unit)}
-                />
-              ))}
+            {units.map((unit, index) => (
+              <div>{unit.id}</div>
+              // <UnitCard
+              //   key={unit.id}
+              //   unit={unit}
+              //   index={index + 1}
+              //   onClick={() => setSelectedUnit(unit)}
+              // />
+            ))}
           </div>
         ) : (
           <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-border bg-card/50 py-12">
             <div className="rounded-full bg-muted p-3">
               <BookOpen className="h-6 w-6 text-muted-foreground" />
             </div>
-            <h3 className="mt-3 font-medium text-foreground">No units yet</h3>
+            <h3 className="mt-3 font-medium text-foreground">
+              {t("lessons.unit.noUnits")}
+            </h3>
             <p className="mt-1 text-sm text-muted-foreground">
-              Add units to organize your lessons
+              {t("lessons.unit.description")}
             </p>
             <Button
               onClick={() => setIsCreateUnitOpen(true)}
@@ -347,7 +351,7 @@ export function LessonDetail({
               size="sm"
             >
               <Plus className="h-4 w-4" />
-              Add First Unit
+              {t("lessons.unit.addFirst")}
             </Button>
           </div>
         )}
@@ -359,6 +363,7 @@ export function LessonDetail({
         onCreate={handleCreateUnit}
       />
 
+      {/* 
       <ResourceUploadDialog
         open={isUploadOpen}
         onOpenChange={setIsUploadOpen}
@@ -367,8 +372,7 @@ export function LessonDetail({
           console.log("Uploaded resources:", resources);
           setIsUploadOpen(false);
         }}
-      />
-*/}
+      /> */}
 
       <EditLessonDialog
         open={isEditOpen}
