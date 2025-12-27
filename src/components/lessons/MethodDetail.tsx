@@ -115,6 +115,15 @@ export function MethodDetail({
     setSelectedUnit(null);
   };
 
+  const handleDeleteSection = (sectionId: string) => {
+    if (!selectedUnit) return;
+
+    handleUpdateUnit({
+      ...selectedUnit,
+      sections: selectedUnit.sections.filter((s) => s.id !== sectionId),
+    });
+  };
+
   useEffect(() => {
     const loadUnits = async () => {
       setIsLoading(true);
@@ -161,6 +170,7 @@ export function MethodDetail({
         onBack={() => setSelectedUnit(null)}
         onUpdate={handleUpdateUnit}
         onDelete={() => handleDeleteUnit(selectedUnit.id)}
+        onDeleteSection={handleDeleteSection}
       />
     );
   }

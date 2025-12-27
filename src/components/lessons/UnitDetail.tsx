@@ -33,6 +33,7 @@ interface UnitDetailProps {
   onBack: () => void;
   onUpdate: (unit: Unit) => void;
   onDelete: () => void;
+  onDeleteSection: (sectionId: string) => void;
 }
 
 const sectionTypeConfig: Record<
@@ -71,6 +72,7 @@ export function UnitDetail({
   onBack,
   onUpdate,
   onDelete,
+  onDeleteSection
 }: UnitDetailProps) {
   const [isCreateOpen, setIsCreateOpen] = useState(false);
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
@@ -86,14 +88,11 @@ export function UnitDetail({
     };
 
     try {
-      await createSection(
-        unit.id,
-        {
-          type: sectionData.type,
-          title: sectionData.title,
-          order_index: unit.sections.length + 1,
-        }
-      );
+      await createSection(unit.id, {
+        type: sectionData.type,
+        title: sectionData.title,
+        order_index: unit.sections.length + 1,
+      });
 
       onUpdate({
         ...unit,
@@ -117,13 +116,10 @@ export function UnitDetail({
   };
 
   const handleDeleteSection = async (sectionId: string) => {
-  try {
+    try {
       await deleteSection(sectionId);
 
-      onUpdate({
-        ...unit,
-        sections: unit.sections.filter((s) => s.id !== sectionId),
-      });
+      onDeleteSection(sectionId);
     } catch (error) {
       console.error(error);
     }

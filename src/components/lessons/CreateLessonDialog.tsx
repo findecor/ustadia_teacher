@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import {
   Dialog,
   DialogContent,
@@ -12,16 +12,21 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { useLanguage } from "@/lib/LanguageProvider";
-import type { Method } from "@/pages/Lessons";
+import { Lesson } from "@/pages/lessons/types";
 
-interface CreateMethodDialogProps {
+interface CreateLessonDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  onCreate: (method: Omit<Method, "id" | "units" | "createdAt" | "updatedAt" | "totalUnits" | "totalSections">) => void;
-  isLoading?: boolean;
+  onCreate: (lesson: Pick<Lesson, "title" | "description">) => void;
+  isLoading: boolean;
 }
 
-export function CreateMethodDialog({ open, onOpenChange, onCreate, isLoading = false }: CreateMethodDialogProps) {
+export function CreateLessonDialog({
+  open,
+  onOpenChange,
+  onCreate,
+  isLoading = false,
+}: CreateLessonDialogProps) {
   const { t } = useLanguage();
 
   const [name, setName] = useState("");
@@ -29,17 +34,18 @@ export function CreateMethodDialog({ open, onOpenChange, onCreate, isLoading = f
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!name.trim()) return;
+    if (!name.trim() || !description.trim()) return;
 
     onCreate({
       title: name.trim(),
       description: description.trim(),
-      status: "draft",
     });
+  };
 
+  useEffect(() => {
     setName("");
     setDescription("");
-  };
+  }, [open]);
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -63,7 +69,9 @@ export function CreateMethodDialog({ open, onOpenChange, onCreate, isLoading = f
               />
             </div>
             <div className="grid gap-2">
-              <Label htmlFor="description">{t("lessons.dialog.description.label")}</Label>
+              <Label htmlFor="description">
+                {t("lessons.dialog.description.label")}
+              </Label>
               <Textarea
                 id="description"
                 placeholder={t("lessons.dialog.description.placeholder")}
@@ -74,11 +82,19 @@ export function CreateMethodDialog({ open, onOpenChange, onCreate, isLoading = f
             </div>
           </div>
           <DialogFooter>
-            <Button type="button" variant="outline" onClick={() => onOpenChange(false)} disabled={isLoading}>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => onOpenChange(false)}
+              disabled={isLoading}
+            >
               {t("common.cancel")}
             </Button>
-            <Button type="submit" disabled={!name.trim() || isLoading}>
-              {isLoading ? t("common.creating") : t("lessons.createMethod")}
+            <Button
+              type="submit"
+              disabled={!name.trim() || !description.trim() || isLoading}
+            >
+              {isLoading ? t("common.creating") : t("lessons.createLesson")}
             </Button>
           </DialogFooter>
         </form>

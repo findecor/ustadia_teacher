@@ -50,7 +50,7 @@ export function CreateSectionDialog({ open, onOpenChange, onCreate }: CreateSect
     };
 
     // Create type-specific default data
-    let sectionData: Omit<Section, "id" | "resources"> = baseSection;
+    let sectionData: Omit<Section, "id" | "resources" | "order"> = baseSection;
 
     switch (selectedType) {
       case "reading":

@@ -5,7 +5,7 @@ import { Input } from "@/components/ui/input";
 import { Plus, Search, BookOpen, FolderOpen } from "lucide-react";
 import { MethodCard } from "@/components/lessons/MethodCard";
 import { CreateMethodDialog } from "@/components/lessons/CreateMethodDialog";
-import { EditMethodDialog } from "@/components/lessons/EditMethodDialog";
+import { EditMethodDialog } from "@/components/lessons/EditLessonDialog";
 import { MethodDetail } from "@/components/lessons/MethodDetail";
 import { toast } from "@/components/ui/sonner";
 import {

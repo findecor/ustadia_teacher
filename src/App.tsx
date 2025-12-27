@@ -5,7 +5,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import Index from "./pages/Index";
 import Students from "./pages/Students";
-import Lessons from "./pages/Lessons";
+import LessonsPage  from "./pages/lessons/Lessons.page";
 import Assignments from "./pages/Assignments";
 import Reports from "./pages/Reports";
 import AIResearch from "./pages/AIResearch";
@@ -36,7 +36,7 @@ const App = () => (
             <Route path="/" element={<ProtectedRoute><Index /></ProtectedRoute>} />
             <Route path="/students" element={<ProtectedRoute><Students /></ProtectedRoute>} />
             <Route path="/ai-research" element={<ProtectedRoute><AIResearch /></ProtectedRoute>} />
-            <Route path="/lessons" element={<ProtectedRoute><Lessons /></ProtectedRoute>} />
+            <Route path="/lessons" element={<ProtectedRoute><LessonsPage /></ProtectedRoute>} />
             <Route path="/assignments" element={<ProtectedRoute><Assignments /></ProtectedRoute>} />
             <Route path="/reports" element={<ProtectedRoute><Reports /></ProtectedRoute>} />
             <Route path="/profile" element={<ProtectedRoute><TeacherProfile /></ProtectedRoute>} />

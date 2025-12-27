@@ -12,46 +12,45 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { useLanguage } from "@/lib/LanguageProvider";
-import type { Method } from "@/pages/Lessons";
-import { on } from "node:events";
+import { Lesson } from "@/pages/lessons/types";
 
-interface EditMethodDialogProps {
+interface EditLessonDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  method: Method | null;
-  onUpdate: (data: Pick<Method, "id" | "title" | "description">) => void;
+  lesson: Lesson | null;
+  onUpdate: (data: Pick<Lesson, "id" | "title" | "description">) => void;
   isLoading?: boolean;
 }
 
-export function EditMethodDialog({
+export function EditLessonDialog({
   open,
   onOpenChange,
-  method,
+  lesson,
   onUpdate,
   isLoading = false,
-}: EditMethodDialogProps) {
+}: EditLessonDialogProps) {
   const { t } = useLanguage();
 
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
 
-  useEffect(() => {
-    if (!method) return;
-
-    setName(method.title ?? "");
-    setDescription(method.description ?? "");
-  }, [method, open]);
-
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!method || !name.trim()) return;
+    if (!lesson || !name.trim()) return;
 
     onUpdate({
-      id: method.id,
+      id: lesson.id,
       title: name.trim(),
       description: description.trim(),
     });
   };
+
+  useEffect(() => {
+    if (!lesson) return;
+
+    setName(lesson.title ?? "");
+    setDescription(lesson.description ?? "");
+  }, [lesson, open]);
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -101,7 +100,7 @@ export function EditMethodDialog({
               type="submit"
               disabled={!name.trim() || !description.trim() || isLoading}
             >
-              {isLoading ? t("common.loading") : t("common.save")}
+              {isLoading ? t("common.editing") : t("common.save")}
             </Button>
           </DialogFooter>
         </form>
