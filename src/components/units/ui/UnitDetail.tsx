@@ -329,16 +329,12 @@ export function UnitDetail() {
             <AlertDialogAction
               asChild
               disabled={isDeleting}
-              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90 px-4 py-2"
+              onClick={handleDeleteUnit}
             >
-              <button
-                className="bg-destructive text-destructive-foreground hover:bg-destructive/90 px-4 py-2 rounded"
-                onClick={handleDeleteUnit}
-              >
-                {isDeleting
-                  ? t("common.deleting") || "Deleting..."
-                  : t("common.delete") || "Delete"}
-              </button>
+              {isDeleting
+                ? t("common.deleting") || "Deleting..."
+                : t("common.delete") || "Delete"}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

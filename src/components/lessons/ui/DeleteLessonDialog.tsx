@@ -50,15 +50,14 @@ export function DeleteLessonDialog({
             {t("common.cancel")}
           </AlertDialogCancel>
 
-          <AlertDialogAction asChild disabled={isDeleting}>
-            <button
-              className="bg-destructive text-destructive-foreground hover:bg-destructive/90 px-4 py-2 rounded"
-              onClick={handleDelete}
-            >
-              {isDeleting
-                ? t("common.deleting") || "Deleting..."
-                : t("common.delete") || "Delete"}
-            </button>
+          <AlertDialogAction
+            className="bg-destructive text-destructive-foreground hover:bg-destructive/90 px-4 py-2"
+            onClick={handleDelete}
+            disabled={isDeleting}
+          >
+            {isDeleting
+              ? t("common.deleting") || "Deleting..."
+              : t("common.delete") || "Delete"}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>
