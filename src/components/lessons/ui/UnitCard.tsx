@@ -10,6 +10,8 @@ import {
 } from "lucide-react";
 import type { Unit, Section } from "@/components/lessons/types";
 import { cn } from "@/lib/utils";
+import { useLanguage } from "@/lib/LanguageProvider";
+import { useParams,useNavigate } from "react-router-dom";
 
 interface UnitCardProps {
   unit: Unit;
@@ -33,6 +35,10 @@ const sectionTypeColors: Record<Section["type"], string> = {
 };
 
 export function UnitCard({ unit, index }: UnitCardProps) {
+    const { id } = useParams<{ id: string }>();
+  const { t } = useLanguage();
+  const navigate = useNavigate();
+
   const sectionCounts = unit.sections.reduce((acc, section) => {
     acc[section.type] = (acc[section.type] || 0) + 1;
     return acc;
@@ -44,7 +50,7 @@ export function UnitCard({ unit, index }: UnitCardProps) {
         "cursor-pointer transition-all duration-200 hover:shadow-card-hover hover:border-primary/20",
         "animate-fadeIn"
       )}
-      // onClick={onClick}
+      onClick={() => navigate(`/lessons/${id}/units/${unit.id}`)}
     >
       <CardContent className="p-4">
         <div className="flex items-center gap-4">
@@ -74,7 +80,7 @@ export function UnitCard({ unit, index }: UnitCardProps) {
               ))}
               {unit.sections.length === 0 && (
                 <span className="text-xs text-muted-foreground">
-                  No sections
+                  {t("section.empty")}
                 </span>
               )}
             </div>

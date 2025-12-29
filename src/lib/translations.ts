@@ -255,9 +255,14 @@ export const translations: Record<Language, Record<string, string>> = {
     "unit.created": "Unit created successfully",
     "unit.createError": "Failed to create unit",
     "units": "Units",
+    "unit.delete": "Delete Unit",
+    "unit.dialog.deleteDescription": "Are you sure you want to delete this unit? This will remove all sections in this unit. This action cannot be undone.",
+    "unit.deleteError": "Failed to delete unit",
+    "unit.deleted": "Unit deleted successfully",
 
-    "sections.title.one": "section",
-    "sections.title.many": "sections"
+    "section.title.one": "section",
+    "section.title.many": "sections",
+    "section.empty": "No sections",
   },
 
   ru: {
@@ -514,9 +519,14 @@ export const translations: Record<Language, Record<string, string>> = {
     "unit.created": "Раздел успешно создан",
     "unit.createError": "Ошибка при создании раздела",
     "units": "Разделы",
+    "unit.delete": "Удалить раздел",
+    "unit.dialog.deleteDescription": "Вы уверены, что хотите удалить этот раздел? Все секции внутри этого раздела будут удалены. Это действие нельзя отменить.",
+    "unit.deleteError": "Ошибка при удалении раздела",
+    "unit.deleted": "Раздел успешно удален",
 
-    "sections.title.one": "секция",
-    "sections.title.many": "секций",
+    "section.title.one": "секция",
+    "section.title.many": "секций",
+    "section.empty": "Нет секций",
   },
 
   uz: {
@@ -656,11 +666,11 @@ export const translations: Record<Language, Record<string, string>> = {
     "common.deleting": "O'chirilmoqda...",
     "common.error": "Xato",
     "common.loading": "Yuklanmoqda...",
-    "common.sending": "Yuborilanyapti...",
-    "common.verifying": "Tekshirilanyapti...",
-    "common.resetting": "Tiklanyapti...",
-    "common.signingIn": "Kirilanyapti...",
-    "common.creating": "Yaratyapti...",
+    "common.sending": "Yuborilmoqda...",
+    "common.verifying": "Tekshirilmoqda...",
+    "common.resetting": "Tiklanmoqda...",
+    "common.signingIn": "Kirilmoqda...",
+    "common.creating": "Yaratilmoqa...",
     "common.or": "Yoki",
     "common.joinedOn": "Qo'shilgan",
     "common.language": "Til",
@@ -774,9 +784,14 @@ export const translations: Record<Language, Record<string, string>> = {
     "unit.created": "Bo'lim muvaffaqiyatli yaratildi",
     "unit.createError": "Bo'lim yaratishda xato",
     "units": "Bo'limlar",
+    "unit.delete": "Bo'limni o'chirish",
+    "unit.dialog.deleteDescription": "Siz ushbu bo'limni o'chirmoqchimisiz? Ushbu bo'lim ichidagi barcha qismlar o'chirib yuboriladi. Bu amalni ortga qaytarib bo'lmaydi.",
+    "unit.deleteError": "Bo'limni o'chirishda xato",
+    "unit.deleted": "Bo'lim muvaffaqiyatli o'chirildi",
 
-    "sections.title.one": "qism",
-    "sections.title.many": "qismlar",
+    "section.title.one": "qism",
+    "section.title.many": "qismlar",
+    "section.empty": "Qismlar yo'q",
   },
 };
 

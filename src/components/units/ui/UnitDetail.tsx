@@ -1,6 +1,10 @@
 import { useState } from "react";
+import { useLanguage } from "@/lib/LanguageProvider";
+import { useParams, useNavigate } from "react-router-dom";
+import { useUnit } from "../hooks/useUnit";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Skeleton } from "@/components/ui/skeleton";
 import {
   ArrowLeft,
   Plus,
@@ -26,15 +30,7 @@ import type { Unit, Section } from "@/pages/Lessons";
 import { SectionEditor } from "./SectionEditor";
 import { CreateSectionDialog } from "./CreateSectionDialog";
 import { cn } from "@/lib/utils";
-import { createSection, deleteSection } from "@/lib/methods";
-
-interface UnitDetailProps {
-  unit: Unit;
-  onBack: () => void;
-  onUpdate: (unit: Unit) => void;
-  onDelete: () => void;
-  onDeleteSection: (sectionId: string) => void;
-}
+import { toast } from "@/components/ui/sonner";
 
 const sectionTypeConfig: Record<
   Section["type"],
@@ -67,61 +63,76 @@ const sectionTypeConfig: Record<
   },
 };
 
-export function UnitDetail({
-  unit,
-  onBack,
-  onUpdate,
-  onDelete,
-  onDeleteSection
-}: UnitDetailProps) {
+export function UnitDetail() {
+  const navigate = useNavigate();
+  const { t } = useLanguage();
+  const { id: lessonId } = useParams<{ id: string }>();
+  const { unitId } = useParams<{ unitId: string }>();
+  const { unit, isLoading, updateUnit, deleteUnit } = useUnit(unitId);
   const [isCreateOpen, setIsCreateOpen] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
   const [editingSection, setEditingSection] = useState<Section | null>(null);
 
   const handleCreateSection = async (
     sectionData: Omit<Section, "id" | "resources">
   ) => {
-    const newSection: Section = {
-      ...sectionData,
-      id: Date.now().toString(),
-      resources: [],
-    };
-
-    try {
-      await createSection(unit.id, {
-        type: sectionData.type,
-        title: sectionData.title,
-        order_index: unit.sections.length + 1,
-      });
-
-      onUpdate({
-        ...unit,
-        sections: [...unit.sections, newSection],
-      });
-
-      setIsCreateOpen(false);
-    } catch (error) {
-      console.error(error);
-    }
+    // const newSection: Section = {
+    //   ...sectionData,
+    //   id: Date.now().toString(),
+    //   resources: [],
+    // };
+    // try {
+    //   await createSection(unit.id, {
+    //     type: sectionData.type,
+    //     title: sectionData.title,
+    //     order_index: unit.sections.length + 1,
+    //   });
+    //   onUpdate({
+    //     ...unit,
+    //     sections: [...unit.sections, newSection],
+    //   });
+    //   setIsCreateOpen(false);
+    // } catch (error) {
+    //   console.error(error);
+    // }
   };
 
   const handleUpdateSection = (updatedSection: Section) => {
-    onUpdate({
-      ...unit,
-      sections: unit.sections.map((s) =>
-        s.id === updatedSection.id ? updatedSection : s
-      ),
-    });
-    setEditingSection(null);
+    // onUpdate({
+    //   ...unit,
+    //   sections: unit.sections.map((s) =>
+    //     s.id === updatedSection.id ? updatedSection : s
+    //   ),
+    // });
+    // setEditingSection(null);
   };
 
   const handleDeleteSection = async (sectionId: string) => {
-    try {
-      await deleteSection(sectionId);
+    // try {
+    //   await deleteSection(sectionId);
+    //   onDeleteSection(sectionId);
+    // } catch (error) {
+    //   console.error(error);
+    // }
+  };
 
-      onDeleteSection(sectionId);
+  const handleDeleteUnit = async (e: React.MouseEvent) => {
+    e.preventDefault();
+
+    setIsDeleting(true);
+    try {
+      await deleteUnit();
+
+      setIsDeleteOpen(false);
+      navigate(`/lessons/${lessonId}`);
+
+      toast.success(t("unit.deleted") || "Unit deleted");
     } catch (error) {
+      toast.error(t("unit.deleteError") || "Failed to delete unit");
       console.error(error);
+    } finally {
+      setIsDeleting(false);
     }
   };
 
@@ -130,23 +141,37 @@ export function UnitDetail({
       {/* Header */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div className="flex items-start gap-4">
-          <Button variant="ghost" size="icon" onClick={onBack} className="mt-1">
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={() => navigate(-1)}
+            className="mt-1"
+          >
             <ArrowLeft className="h-5 w-5" />
           </Button>
           <div>
-            <h1 className="text-2xl font-bold text-foreground">{unit.title}</h1>
-            <p className="mt-1 text-muted-foreground">{unit.description}</p>
+            <h1 className="text-2xl font-bold text-foreground">
+              {isLoading ? <Skeleton className="h-8 w-64" /> : unit?.title}
+            </h1>
+            <div className="mt-1 text-muted-foreground">
+              {isLoading ? (
+                <Skeleton className="h-6 w-72" />
+              ) : (
+                unit?.description
+              )}
+            </div>
           </div>
         </div>
         <div className="flex items-center gap-2 ml-12 sm:ml-0">
           <Button
             variant="outline"
             size="sm"
+            disabled={isLoading}
             onClick={() => setIsDeleteOpen(true)}
             className="text-destructive hover:text-destructive"
           >
-            <Trash2 className="h-4 w-4 mr-2" />
-            Delete Unit
+            <Trash2 className="h-4 w-4" />
+            {t("unit.delete") || "Delete Unit"}
           </Button>
         </div>
       </div>
@@ -155,7 +180,7 @@ export function UnitDetail({
       <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
         {(Object.keys(sectionTypeConfig) as Section["type"][]).map((type) => {
           const config = sectionTypeConfig[type];
-          const count = unit.sections.filter((s) => s.type === type).length;
+          const count = unit?.sections.filter((s) => s.type === type).length;
           return (
             <Card
               key={type}
@@ -195,7 +220,7 @@ export function UnitDetail({
           </Button>
         </div>
 
-        {unit.sections.length > 0 ? (
+        {unit?.sections.length > 0 ? (
           <div className="space-y-3">
             {unit.sections.map((section) => {
               const config = sectionTypeConfig[section.type];
@@ -203,7 +228,7 @@ export function UnitDetail({
                 <Card
                   key={section.id}
                   className="cursor-pointer transition-all hover:shadow-card-hover"
-                  onClick={() => setEditingSection(section)}
+                  onClick={() => setEditingSection(null)}
                 >
                   <CardContent className="p-4">
                     <div className="flex items-center gap-4">
@@ -225,11 +250,11 @@ export function UnitDetail({
                         <p className="text-sm text-muted-foreground line-clamp-1 mt-0.5">
                           {section.content || "No content yet"}
                         </p>
-                        {section.resources.length > 0 && (
+                        {/* {section.resources.length > 0 && (
                           <p className="text-xs text-muted-foreground mt-1">
                             {section.resources.length} resource(s) attached
                           </p>
-                        )}
+                        )} */}
                       </div>
                       <Button
                         variant="ghost"
@@ -287,21 +312,33 @@ export function UnitDetail({
       )}
 
       <AlertDialog open={isDeleteOpen} onOpenChange={setIsDeleteOpen}>
-        <AlertDialogContent>
+        <AlertDialogContent onClick={(e) => e.stopPropagation()}>
           <AlertDialogHeader>
-            <AlertDialogTitle>Delete Unit</AlertDialogTitle>
+            <AlertDialogTitle>
+              {t("unit.delete") || "Delete Unit"}
+            </AlertDialogTitle>
             <AlertDialogDescription>
-              Are you sure you want to delete "{unit.title}"? This will remove
-              all sections in this unit. This action cannot be undone.
+              {t("unit.dialog.deleteDescription") ||
+                "Are you sure you want to delete this unit? This will remove all sections in this unit. This action cannot be undone."}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogCancel disabled={isDeleting}>
+              {t("common.cancel") || "Cancel"}
+            </AlertDialogCancel>
             <AlertDialogAction
-              onClick={onDelete}
+              asChild
+              disabled={isDeleting}
               className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
             >
-              Delete
+              <button
+                className="bg-destructive text-destructive-foreground hover:bg-destructive/90 px-4 py-2 rounded"
+                onClick={handleDeleteUnit}
+              >
+                {isDeleting
+                  ? t("common.deleting") || "Deleting..."
+                  : t("common.delete") || "Delete"}
+              </button>
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

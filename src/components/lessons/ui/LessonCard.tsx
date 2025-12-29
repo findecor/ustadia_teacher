@@ -139,8 +139,8 @@ export function LessonCard({
             <span>
               {lesson.totalSections}{" "}
               {lesson.totalSections === 1
-                ? t("sections.title.one")
-                : t("sections.title.many")}
+                ? t("section.title.one")
+                : t("section.title.many")}
             </span>
           </div>
         </div>

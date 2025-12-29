@@ -98,7 +98,7 @@ export function MethodCard({ method, onClick, onEdit, onDelete, style }: MethodC
           <div className="flex items-center gap-1.5">
             <BookOpen className="h-4 w-4" />
             <span>{method.totalSections} {
-              method.totalSections === 1 ? t("sections.title.one") : t("sections.title.many")
+              method.totalSections === 1 ? t("section.title.one") : t("section.title.many")
             }</span>
           </div>
         </div>

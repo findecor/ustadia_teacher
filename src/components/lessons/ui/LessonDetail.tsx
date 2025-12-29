@@ -8,7 +8,6 @@ import {
   MoreHorizontal,
   Trash2,
   Edit,
-  Upload,
   BookOpen,
 } from "lucide-react";
 import {
@@ -18,20 +17,8 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
 import { UnitCard } from "./UnitCard";
 import { CreateUnitDialog } from "../CreateUnitDialog";
-import { UnitDetail } from "../UnitDetail";
-import { ResourceUploadDialog } from "../ResourceUploadDialog";
 import { useLanguage } from "@/lib/LanguageProvider";
 import { toast } from "@/components/ui/sonner";
 import { useNavigate, useParams } from "react-router-dom";
@@ -50,11 +37,9 @@ export function LessonDetail() {
     units,
     isLoading: isUnitsLoading,
     createUnit,
-    deleteUnit,
   } = useUnits(id);
 
   const [isCreateUnitOpen, setIsCreateUnitOpen] = useState(false);
-  const [isUploadOpen, setIsUploadOpen] = useState(false);
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
   const [isEditOpen, setIsEditOpen] = useState(false);
@@ -118,93 +103,6 @@ export function LessonDetail() {
     }
   };
 
-  // const handleUpdateUnit = (updatedUnit: Unit) => {
-  //   onUpdate({
-  //     ...method,
-  //     units: method.units.map((u) =>
-  //       u.id === updatedUnit.id ? updatedUnit : u
-  //     ),
-  //     updatedAt: new Date().toISOString().split("T")[0],
-  //   });
-  //   setSelectedUnit(updatedUnit);
-  // };
-
-  // const handleDeleteUnit = async (unitId: string) => {
-  //   try {
-  //     const response = await deleteUnit(unitId);
-
-  //     onUpdate({
-  //       ...method,
-  //       units: method.units.filter((u) => u.id !== unitId),
-  //       updatedAt: new Date().toISOString().split("T")[0],
-  //     });
-  //   } catch (error) {
-  //     console.error(error);
-  //   }
-
-  //   setSelectedUnit(null);
-  // };
-
-  // const handleDeleteSection = (sectionId: string) => {
-  //   if (!selectedUnit) return;
-
-  //   handleUpdateUnit({
-  //     ...selectedUnit,
-  //     sections: selectedUnit.sections.filter((s) => s.id !== sectionId),
-  //   });
-  // };
-
-  // useEffect(() => {
-  //   const loadUnits = async () => {
-  //     setIsLoading(true);
-  //     try {
-  //       const response = await getUnits(method.id);
-  //       // Transform API response to Unit type
-  //       const transformedUnits: Unit[] = response.data.map((item) => ({
-  //         id: item.id,
-  //         title: item.title,
-  //         description: item.description,
-  //         sections: [],
-  //         order: item.order_index,
-  //       }));
-
-  //       response.data.map((item, index) => {
-  //         transformedUnits[index].sections = item.sections.map(
-  //           (section: Section) => ({
-  //             id: section.id,
-  //             title: section.title,
-  //             type: section.type,
-  //             content: section.content,
-  //             order: section.order_index,
-  //             resources: [],
-  //           })
-  //         );
-  //       });
-
-  //       onSetUnits(method.id, transformedUnits);
-  //     } catch (error) {
-  //       toast.error(t("lessons.unit.loadError"));
-  //       console.error(error);
-  //     } finally {
-  //       setIsLoading(false);
-  //     }
-  //   };
-
-  //   loadUnits();
-  // }, [method.id, onSetUnits, t]);
-
-  // if (selectedUnit) {
-  //   return (
-  //     <UnitDetail
-  //       unit={selectedUnit}
-  //       onBack={() => setSelectedUnit(null)}
-  //       onUpdate={handleUpdateUnit}
-  //       onDelete={() => handleDeleteUnit(selectedUnit.id)}
-  //       onDeleteSection={handleDeleteSection}
-  //     />
-  //   );
-  // }
-
   if (!lesson && !isLoading)
     return (
       <div className="flex flex-col space-y-4">
@@ -263,14 +161,6 @@ export function LessonDetail() {
           </div>
         </div>
         <div className="flex items-center gap-2 ml-12 sm:ml-0">
-          {/* <Button
-            variant="outline"
-            onClick={() => setIsUploadOpen(true)}
-            className="gap-2"
-          >
-            <Upload className="h-4 w-4" />
-            Upload Resource
-          </Button> */}
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button variant="ghost" size="icon">
@@ -359,17 +249,6 @@ export function LessonDetail() {
         onOpenChange={setIsCreateUnitOpen}
         onCreate={handleCreateUnit}
       />
-
-      {/* 
-      <ResourceUploadDialog
-        open={isUploadOpen}
-        onOpenChange={setIsUploadOpen}
-        onUpload={(resources) => {
-          // Handle resource upload - could auto-create units from PDF
-          console.log("Uploaded resources:", resources);
-          setIsUploadOpen(false);
-        }}
-      /> */}
 
       <EditLessonDialog
         open={isEditOpen}

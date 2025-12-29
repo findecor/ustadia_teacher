@@ -5,6 +5,7 @@ import Index from "./pages/Index";
 import Students from "./pages/Students";
 import LessonsPage from "./pages/lessons/Lessons.page";
 import LessonPage from "./pages/lessons/Lesson.page";
+import UnitPage from "./pages/lessons/units/Unit.page";
 import Assignments from "./pages/Assignments";
 import Reports from "./pages/Reports";
 import AIResearch from "./pages/AIResearch";
@@ -57,6 +58,14 @@ const routes: RouteObject[] = [
     element: (
       <ProtectedRoute>
         <LessonPage />
+      </ProtectedRoute>
+    ),
+  },
+  {
+    path: "/lessons/:id/units/:unitId",
+    element: (
+      <ProtectedRoute>
+        <UnitPage />
       </ProtectedRoute>
     ),
   },

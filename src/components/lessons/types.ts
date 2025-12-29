@@ -29,12 +29,5 @@ export interface Section {
   type: "reading" | "listening" | "speaking" | "grammar" | "writing";
   title: string;
   content: string; 
-  // resources: Resource[];
   orderIndex: number;
-  // Type-specific data
-  // listeningData?: ListeningSectionData;
-  // speakingData?: SpeakingSectionData;
-  // writingData?: WritingSectionData;
-  // readingData?: ReadingSectionData;
-  // grammarData?: GrammarSectionData;
 }
