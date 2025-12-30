@@ -15,22 +15,23 @@ import {
   Languages,
   PenTool,
   GripVertical,
+  MoreHorizontal,
+  Edit,
 } from "lucide-react";
 import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import type { Unit, Section } from "@/pages/Lessons";
 import { SectionEditor } from "./SectionEditor";
 import { CreateSectionDialog } from "./CreateSectionDialog";
 import { cn } from "@/lib/utils";
 import { toast } from "@/components/ui/sonner";
+import { DeleteUnitDialog } from "./DeleteUnitDialog";
+import { EditUnitDialog } from "./EditUnitDialog";
 
 const sectionTypeConfig: Record<
   Section["type"],
@@ -70,7 +71,9 @@ export function UnitDetail() {
   const { unitId } = useParams<{ unitId: string }>();
   const { unit, isLoading, updateUnit, deleteUnit } = useUnit(unitId);
   const [isCreateOpen, setIsCreateOpen] = useState(false);
+  const [isEditing, setIsEditing] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
+  const [isEditOpen, setIsEditOpen] = useState(false);
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
   const [editingSection, setEditingSection] = useState<Section | null>(null);
 
@@ -117,14 +120,36 @@ export function UnitDetail() {
     // }
   };
 
-  const handleDeleteUnit = async (e: React.MouseEvent) => {
-    e.preventDefault();
+  const handleUpdateUnit = async (data: {
+    id: string;
+    title: string;
+    description: string;
+  }) => {
+    setIsEditing(true);
+    try {
+      await updateUnit({
+        title: data.title,
+        description: data.description,
+        order_index: unit.orderIndex,
+        lesson_id: lessonId,
+      });
+      setIsEditOpen(false);
+      toast.success(t("unit.updated") || "Unit updated");
+    } catch (error) {
+      toast.error(t("unit.updateError") || "Failed to update unit");
+      console.error(error);
+    } finally {
+      setTimeout(() => {
+        setIsEditing(false);
+      }, 150);
+    }
+  };
 
+  const handleDeleteUnit = async () => {
     setIsDeleting(true);
     try {
       await deleteUnit();
 
-      setIsDeleteOpen(false);
       navigate(`/lessons/${lessonId}`);
 
       toast.success(t("unit.deleted") || "Unit deleted");
@@ -136,10 +161,23 @@ export function UnitDetail() {
     }
   };
 
+  if (!unit && !isLoading) {
+    return (
+      <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-border bg-card/50 py-12">
+        <div className="rounded-full bg-muted p-3">
+          <BookOpen className="h-6 w-6 text-muted-foreground" />
+        </div>
+        <div className="mt-3 text-center text-foreground">
+          {t("unit.notFound")}
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-start gap-4">
           <Button
             variant="ghost"
@@ -163,16 +201,30 @@ export function UnitDetail() {
           </div>
         </div>
         <div className="flex items-center gap-2 ml-12 sm:ml-0">
-          <Button
-            variant="outline"
-            size="sm"
-            disabled={isLoading}
-            onClick={() => setIsDeleteOpen(true)}
-            className="text-destructive hover:text-destructive"
-          >
-            <Trash2 className="h-4 w-4" />
-            {t("unit.delete") || "Delete Unit"}
-          </Button>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button disabled={isLoading} variant="ghost" size="icon">
+                <MoreHorizontal className="h-5 w-5" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              <DropdownMenuItem
+                className="cursor-pointer"
+                onClick={() => setIsEditOpen(true)}
+              >
+                <Edit className="mr-2 h-4 w-4" />
+                {t("common.edit") || "Edit"}
+              </DropdownMenuItem>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem
+                className="text-destructive focus:text-destructive cursor-pointer"
+                onClick={() => setIsDeleteOpen(true)}
+              >
+                <Trash2 className="mr-2 h-4 w-4" />
+                {t("common.delete") || "Delete"}
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
         </div>
       </div>
 
@@ -311,34 +363,22 @@ export function UnitDetail() {
         />
       )}
 
-      <AlertDialog open={isDeleteOpen} onOpenChange={setIsDeleteOpen}>
-        <AlertDialogContent onClick={(e) => e.stopPropagation()}>
-          <AlertDialogHeader>
-            <AlertDialogTitle>
-              {t("unit.delete") || "Delete Unit"}
-            </AlertDialogTitle>
-            <AlertDialogDescription>
-              {t("unit.dialog.deleteDescription") ||
-                "Are you sure you want to delete this unit? This will remove all sections in this unit. This action cannot be undone."}
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel disabled={isDeleting}>
-              {t("common.cancel") || "Cancel"}
-            </AlertDialogCancel>
-            <AlertDialogAction
-              asChild
-              disabled={isDeleting}
-              className="bg-destructive text-destructive-foreground hover:bg-destructive/90 px-4 py-2"
-              onClick={handleDeleteUnit}
-            >
-              {isDeleting
-                ? t("common.deleting") || "Deleting..."
-                : t("common.delete") || "Delete"}
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+      <EditUnitDialog
+        open={isEditOpen}
+        onOpenChange={() => {
+          setIsEditOpen(false);
+        }}
+        unit={unit}
+        onUpdate={handleUpdateUnit}
+        isLoading={isEditing}
+      />
+
+      <DeleteUnitDialog
+        open={isDeleteOpen}
+        onOpenChange={setIsDeleteOpen}
+        isDeleting={isDeleting}
+        onDelete={handleDeleteUnit}
+      />
     </div>
   );
 }

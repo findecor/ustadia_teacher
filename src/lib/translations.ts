@@ -153,6 +153,8 @@ export const translations: Record<Language, Record<string, string>> = {
     "common.uzbek": "Ўзбек",
     "common.updatedAt": "Updated at",
     "common.empty": "No data available",
+    "common.public": "Public",
+    "common.private": "Private",
 
     // Student Levels
     "level.beginner": "Beginner",
@@ -212,6 +214,7 @@ export const translations: Record<Language, Record<string, string>> = {
     "lessons.dialog.description": "Create a lesson to organize your units and materials.",
     "lessons.editDialog.title": "Edit Lesson",
     "lessons.editDialog.description": "Update your lesson and its details.",
+    "lessons.editDialog.public": "Public lesson",
     "lessons.dialog.name": "Name",
     "lessons.dialog.namePlaceholder": "e.g., Interactive Learning",
     "lessons.dialog.description.label": "Description",
@@ -259,6 +262,9 @@ export const translations: Record<Language, Record<string, string>> = {
     "unit.dialog.deleteDescription": "Are you sure you want to delete this unit? This will remove all sections in this unit. This action cannot be undone.",
     "unit.deleteError": "Failed to delete unit",
     "unit.deleted": "Unit deleted successfully",
+    "unit.notFound": "Unit not found",
+    "unit.updated": "Unit updated successfully",
+    "unit.updateError": "Failed to update unit",
 
     "section.title.one": "section",
     "section.title.many": "sections",
@@ -417,6 +423,8 @@ export const translations: Record<Language, Record<string, string>> = {
     "common.uzbek": "Ўзбек",
     "common.updatedAt": "Обновлено в",
     "common.empty": "Данные отсутствуют",
+    "common.public": "Общедоступный",
+    "common.private": "Приватный",
 
     // Student Levels
     "level.beginner": "Новичок",
@@ -476,6 +484,7 @@ export const translations: Record<Language, Record<string, string>> = {
     "lessons.dialog.description": "Создайте урок для организации ваших разделов и материалов.",
     "lessons.editDialog.title": "Редактировать урок",
     "lessons.editDialog.description": "Обновите информацию об уроке и его детали.",
+    "lessons.editDialog.public": "Общедоступный урок",
     "lessons.dialog.name": "Название",
     "lessons.dialog.namePlaceholder": "Например, интерактивное обучение",
     "lessons.dialog.description.label": "Описание",
@@ -523,6 +532,9 @@ export const translations: Record<Language, Record<string, string>> = {
     "unit.dialog.deleteDescription": "Вы уверены, что хотите удалить этот раздел? Все секции внутри этого раздела будут удалены. Это действие нельзя отменить.",
     "unit.deleteError": "Ошибка при удалении раздела",
     "unit.deleted": "Раздел успешно удален",
+    "unit.notFound": "Раздел не найден",
+    "unit.updated": "Раздел успешно обновлен",
+    "unit.updateError": "Ошибка при обновлении раздела",
 
     "section.title.one": "секция",
     "section.title.many": "секций",
@@ -681,6 +693,8 @@ export const translations: Record<Language, Record<string, string>> = {
     "common.uzbek": "Ўзбек",
     "common.updatedAt": "Yangilangan",
     "common.empty": "Mavjud ma'lumot yo'q",
+    "common.public": "Ommaviy",
+    "common.private": "Yopiq",
 
     // Student Levels
     "level.beginner": "Boshlang'ich",
@@ -741,6 +755,7 @@ export const translations: Record<Language, Record<string, string>> = {
     "lessons.dialog.description": "Bölim va materiallarni tashkil etish uchun dars yarating.",
     "lessons.editDialog.title": "Darsni tahrirlash",
     "lessons.editDialog.description": "Darsingizni va uning tafsilotlarini yangilang.",
+    "lessons.editDialog.public": "Ommaviy dars",
     "lessons.dialog.name": "Nomi",
     "lessons.dialog.namePlaceholder": "Masalan, Interaktiv o'qitish",
     "lessons.dialog.description.label": "Tavsifi",
@@ -788,6 +803,9 @@ export const translations: Record<Language, Record<string, string>> = {
     "unit.dialog.deleteDescription": "Siz ushbu bo'limni o'chirmoqchimisiz? Ushbu bo'lim ichidagi barcha qismlar o'chirib yuboriladi. Bu amalni ortga qaytarib bo'lmaydi.",
     "unit.deleteError": "Bo'limni o'chirishda xato",
     "unit.deleted": "Bo'lim muvaffaqiyatli o'chirildi",
+    "unit.notFound": "Bo'lim topilmadi",
+    "unit.updated": "Bo'lim muvaffaqiyatli yangilandi",
+    "unit.updateError": "Bo'limni yangilashda xato",
 
     "section.title.one": "qism",
     "section.title.many": "qismlar",

@@ -67,92 +67,93 @@ export function LessonCard({
         "cursor-pointer transition-all duration-200 hover:shadow-card-hover hover:-translate-y-1",
         "animate-fadeIn"
       )}
-      onClick={() => navigate(`/lessons/${lesson.id}`)}
       style={style}
     >
-      <CardHeader className="pb-3">
-        <div className="flex items-start justify-between gap-2">
-          <div className="flex-1 min-w-0">
-            <h3 className="font-semibold text-foreground truncate">
-              {lesson.title}
-            </h3>
-            <p className="mt-1 text-sm text-muted-foreground line-clamp-2">
-              {lesson.description}
-            </p>
+      <div onClick={() => navigate(`/lessons/${lesson.id}`)}>
+        <CardHeader className="pb-3">
+          <div className="flex items-start justify-between gap-2">
+            <div className="flex-1 min-w-0">
+              <h3 className="font-semibold text-foreground truncate">
+                {lesson.title}
+              </h3>
+              <p className="mt-1 text-sm text-muted-foreground line-clamp-2">
+                {lesson.description}
+              </p>
+            </div>
+            <div className="flex items-center gap-2 flex-shrink-0">
+              {(onEdit || onDelete) && (
+                <DropdownMenu>
+                  <DropdownMenuTrigger
+                    asChild
+                    onClick={(e) => e.stopPropagation()}
+                  >
+                    <Button variant="ghost" size="icon" className="h-8 w-8">
+                      <MoreHorizontal className="h-4 w-4" />
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end">
+                    {onEdit && (
+                      <DropdownMenuItem
+                        className="cursor-pointer"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          onEdit();
+                        }}
+                      >
+                        <Edit className="mr-2 h-4 w-4" />
+                        {t("common.edit") || "Edit"}
+                      </DropdownMenuItem>
+                    )}
+                    {onEdit && onDelete && <DropdownMenuSeparator />}
+                    {onDelete && (
+                      <DropdownMenuItem
+                        className="cursor-pointer text-destructive focus:text-destructive"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setIsDeleteOpen(true);
+                        }}
+                      >
+                        <Trash2 className="mr-2 h-4 w-4" />
+                        {t("common.delete") || "Delete"}
+                      </DropdownMenuItem>
+                    )}
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              )}
+            </div>
           </div>
-          <div className="flex items-center gap-2 flex-shrink-0">
-            {(onEdit || onDelete) && (
-              <DropdownMenu>
-                <DropdownMenuTrigger
-                  asChild
-                  onClick={(e) => e.stopPropagation()}
-                >
-                  <Button variant="ghost" size="icon" className="h-8 w-8">
-                    <MoreHorizontal className="h-4 w-4" />
-                  </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end">
-                  {onEdit && (
-                    <DropdownMenuItem
-                      className="cursor-pointer"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        onEdit();
-                      }}
-                    >
-                      <Edit className="mr-2 h-4 w-4" />
-                      {t("common.edit") || "Edit"}
-                    </DropdownMenuItem>
-                  )}
-                  {onEdit && onDelete && <DropdownMenuSeparator />}
-                  {onDelete && (
-                    <DropdownMenuItem
-                      className="cursor-pointer text-destructive focus:text-destructive"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        setIsDeleteOpen(true);
-                      }}
-                    >
-                      <Trash2 className="mr-2 h-4 w-4" />
-                      {t("common.delete") || "Delete"}
-                    </DropdownMenuItem>
-                  )}
-                </DropdownMenuContent>
-              </DropdownMenu>
-            )}
+        </CardHeader>
+        <CardContent className="pt-0">
+          <div className="flex items-center gap-4 text-sm text-muted-foreground">
+            <div className="flex items-center gap-1.5">
+              <Layers className="h-4 w-4" />
+              <span>
+                {lesson.totalUnits}{" "}
+                {lesson.totalUnits === 1
+                  ? t("unit.title.one")
+                  : t("unit.title.many")}
+              </span>
+            </div>
+            <div className="flex items-center gap-1.5">
+              <BookOpen className="h-4 w-4" />
+              <span>
+                {lesson.totalSections}{" "}
+                {lesson.totalSections === 1
+                  ? t("section.title.one")
+                  : t("section.title.many")}
+              </span>
+            </div>
           </div>
-        </div>
-      </CardHeader>
-      <CardContent className="pt-0">
-        <div className="flex items-center gap-4 text-sm text-muted-foreground">
-          <div className="flex items-center gap-1.5">
-            <Layers className="h-4 w-4" />
+          <div className="mt-3 flex items-center gap-1.5 text-xs text-muted-foreground">
+            <Calendar className="h-3.5 w-3.5" />
             <span>
-              {lesson.totalUnits}{" "}
-              {lesson.totalUnits === 1
-                ? t("unit.title.one")
-                : t("unit.title.many")}
+              {t("common.updatedAt")} {formatDate(lesson.updatedAt)}
             </span>
           </div>
-          <div className="flex items-center gap-1.5">
-            <BookOpen className="h-4 w-4" />
-            <span>
-              {lesson.totalSections}{" "}
-              {lesson.totalSections === 1
-                ? t("section.title.one")
-                : t("section.title.many")}
-            </span>
-          </div>
-        </div>
-        <div className="mt-3 flex items-center gap-1.5 text-xs text-muted-foreground">
-          <Calendar className="h-3.5 w-3.5" />
-          <span>
-            {t("common.updatedAt")} {formatDate(lesson.updatedAt)}
-          </span>
-        </div>
-      </CardContent>
+        </CardContent>
+      </div>
 
-      <DeleteLessonDialog  
+      <DeleteLessonDialog
         open={isDeleteOpen}
         onOpenChange={setIsDeleteOpen}
         isDeleting={isDeleting}

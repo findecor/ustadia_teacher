@@ -1,13 +1,12 @@
+import { Button } from "@/components/ui/button";
 import {
-  AlertDialog,
-  AlertDialogContent,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogCancel,
-  AlertDialogAction,
-} from "@/components/ui/alert-dialog";
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { useLanguage } from "@/lib/LanguageProvider";
 
 interface DeleteLessonDialogProps {
@@ -32,35 +31,39 @@ export function DeleteLessonDialog({
   };
 
   return (
-    <AlertDialog open={open} onOpenChange={onOpenChange}>
-      <AlertDialogContent onClick={(e) => e.stopPropagation()}>
-        <AlertDialogHeader>
-          <AlertDialogTitle>
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent onClick={(e) => e.stopPropagation()}>
+        <DialogHeader>
+          <DialogTitle>
             {t("lessons.dialog.deleteTitle") || "Delete Lesson"}
-          </AlertDialogTitle>
+          </DialogTitle>
 
-          <AlertDialogDescription>
+          <DialogDescription>
             {t("lessons.dialog.deleteDescription") ||
-              `Are you sure you want to delete this lesson? This will remove all units and sections. This action cannot be undone.`}
-          </AlertDialogDescription>
-        </AlertDialogHeader>
+              "Are you sure you want to delete this lesson? This will remove all units and sections. This action cannot be undone."}
+          </DialogDescription>
+        </DialogHeader>
 
-        <AlertDialogFooter>
-          <AlertDialogCancel disabled={isDeleting}>
-            {t("common.cancel")}
-          </AlertDialogCancel>
+        <DialogFooter>
+          <Button
+            variant="outline"
+            onClick={() => onOpenChange(false)}
+            disabled={isDeleting}
+          >
+            {t("common.cancel") || "Cancel"}
+          </Button>
 
-          <AlertDialogAction
-            className="bg-destructive text-destructive-foreground hover:bg-destructive/90 px-4 py-2"
+          <Button
+            variant="destructive"
             onClick={handleDelete}
             disabled={isDeleting}
           >
             {isDeleting
               ? t("common.deleting") || "Deleting..."
               : t("common.delete") || "Delete"}
-          </AlertDialogAction>
-        </AlertDialogFooter>
-      </AlertDialogContent>
-    </AlertDialog>
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   );
 }

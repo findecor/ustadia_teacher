@@ -18,7 +18,7 @@ export const unitsApi = {
 
   update: (id: string, data: CreateUnitData): Promise<UnitResponse> =>
     apiFetch<UnitResponse>(`${BASE}/${id}`, {
-      method: "PUT",
+      method: "PATCH",
       body: JSON.stringify(data),
     }),
 

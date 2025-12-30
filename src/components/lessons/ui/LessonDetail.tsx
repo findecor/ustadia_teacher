@@ -33,11 +33,7 @@ export function LessonDetail() {
   const { t } = useLanguage();
 
   const { lesson, isLoading, updateLesson, deleteLesson } = useLesson(id);
-  const {
-    units,
-    isLoading: isUnitsLoading,
-    createUnit,
-  } = useUnits(id);
+  const { units, isLoading: isUnitsLoading, createUnit } = useUnits(id);
 
   const [isCreateUnitOpen, setIsCreateUnitOpen] = useState(false);
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
@@ -57,6 +53,8 @@ export function LessonDetail() {
       toast.success(t("lessons.lesson.deleted"));
     } catch (error) {
       console.error(error);
+    } finally {
+      setIsDeleting(false);
     }
   };
 
@@ -64,12 +62,14 @@ export function LessonDetail() {
     id: string;
     title: string;
     description: string;
+    isPublic: boolean;
   }) => {
     setIsEditing(true);
     try {
       await updateLesson({
         name: data.title,
         description: data.description,
+        isPublic: data.isPublic,
       });
       setIsEditOpen(false);
       toast.success(t("lessons.lesson.updated"));
@@ -128,7 +128,7 @@ export function LessonDetail() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex flex-col sm:items-center gap-4 sm:flex-row sm:items-start sm:justify-between">
+      <div className="flex flex-col sm:items-center gap-4 sm:flex-row sm:justify-between">
         <div className="flex items-start gap-4">
           <Button
             variant="ghost"
@@ -143,13 +143,15 @@ export function LessonDetail() {
               <h1 className="text-2xl font-bold text-foreground">
                 {isLoading ? <Skeleton className="h-8 w-64" /> : lesson?.title}
               </h1>
-              {/* <Badge
-              variant={
-                method.status === "published" ? "default" : "secondary"
-              }
-              >
-                {method?.status}
-              </Badge> */}
+              <Badge variant={lesson?.isPublic ? "default" : "secondary"}>
+                {isLoading ? (
+                  <Skeleton className="h-4 w-8" />
+                ) : lesson?.isPublic ? (
+                  t("common.public")
+                ) : (
+                  t("common.private")
+                )}
+              </Badge>
             </div>
             <div className="mt-1 text-muted-foreground">
               {isLoading ? (
@@ -163,7 +165,7 @@ export function LessonDetail() {
         <div className="flex items-center gap-2 ml-12 sm:ml-0">
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="ghost" size="icon">
+              <Button disabled={isLoading} variant="ghost" size="icon">
                 <MoreHorizontal className="h-5 w-5" />
               </Button>
             </DropdownMenuTrigger>

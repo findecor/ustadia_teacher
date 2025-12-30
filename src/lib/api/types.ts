@@ -16,6 +16,7 @@ export interface LessonResponse {
   totalSections: number;
   created_at: string;
   updated_at: string;
+  isPublic: boolean;
 }
 
 export interface GetLessonsParams {
@@ -59,6 +60,7 @@ export interface CreateLessonData {
 export interface UpdateLessonData {
   name: string;
   description: string;
+  isPublic: boolean;
 }
 
 export interface CreateUnitData {

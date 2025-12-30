@@ -10,6 +10,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { useLanguage } from "@/lib/LanguageProvider";
 import { Lesson } from "@/components/lessons/types";
@@ -18,7 +19,9 @@ interface EditLessonDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   lesson: Lesson | null;
-  onUpdate: (data: Pick<Lesson, "id" | "title" | "description">) => void;
+  onUpdate: (
+    data: Pick<Lesson, "id" | "title" | "description" | "isPublic">
+  ) => void;
   isLoading?: boolean;
 }
 
@@ -33,6 +36,7 @@ export function EditLessonDialog({
 
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
+  const [isPublic, setIsPublic] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -42,6 +46,7 @@ export function EditLessonDialog({
       id: lesson.id,
       title: name.trim(),
       description: description.trim(),
+      isPublic,
     });
   };
 
@@ -50,6 +55,7 @@ export function EditLessonDialog({
 
     setName(lesson.title ?? "");
     setDescription(lesson.description ?? "");
+    setIsPublic(lesson.isPublic ?? false);
   }, [lesson, open]);
 
   return (
@@ -84,6 +90,22 @@ export function EditLessonDialog({
                 onChange={(e) => setDescription(e.target.value)}
                 rows={3}
               />
+            </div>
+
+            <div className="flex items-center">
+              <Label
+                className="w-full flex items-center justify-between gap-4 py-2 cursor-pointer"
+                htmlFor="edit-public"
+              >
+                {t("lessons.editDialog.public")}
+
+                <Switch
+                  id="edit-public"
+                  checked={isPublic}
+                  onCheckedChange={setIsPublic}
+                  disabled={isLoading}
+                />
+              </Label>
             </div>
           </div>
 

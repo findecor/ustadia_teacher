@@ -28,7 +28,9 @@ export function useUnit(unitId?: string) {
     try {
       const res = await unitsApi.getById(unitId);
       setUnit(mapUnit(res));
-    } finally {
+    } catch (error) {
+      console.error("failed to load unit:", error);
+    }finally {
       setIsLoading(false);
     }
   }, [unitId]);

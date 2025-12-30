@@ -13,6 +13,7 @@ function mapLesson(lesson: LessonResponse): Lesson {
     teacherId: lesson.teacher_id,
     totalUnits: lesson.totalUnits,
     totalSections: lesson.totalSections,
+    isPublic: lesson.isPublic,
   };
 }
 
