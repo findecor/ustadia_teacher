@@ -8,7 +8,7 @@ export interface Lesson {
   totalSections: number;
   createdAt: string;
   updatedAt: string;
-  isPublic: boolean;
+  isPublished: boolean;
 }
 
 export interface Unit {

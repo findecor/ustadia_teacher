@@ -16,7 +16,7 @@ export interface LessonResponse {
   totalSections: number;
   created_at: string;
   updated_at: string;
-  isPublic: boolean;
+  isPublished: boolean;
 }
 
 export interface GetLessonsParams {
@@ -60,7 +60,7 @@ export interface CreateLessonData {
 export interface UpdateLessonData {
   name: string;
   description: string;
-  isPublic: boolean;
+  isPublished: boolean;
 }
 
 export interface CreateUnitData {
@@ -73,5 +73,25 @@ export interface CreateUnitData {
 export interface CreateSectionData {
   title: string;
   type: SectionType;
+  content?: string;
+  audio_file_id?: string;
   order_index: number;
+}
+
+export interface SectionResponse {
+  id: string;
+  unit_id: string;
+  type: SectionType;
+  title: string;
+  content: string;
+  audio_file_id?: string;
+  order_index: number;
+}
+
+export interface UploadResponse {
+  id: string;
+  filename: string;
+  path: string;
+  mimetype: string;
+  url: string;
 }

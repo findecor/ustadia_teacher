@@ -14,9 +14,11 @@ export interface Unit {
 
 export interface Section {
   id: string;
-  type: "reading" | "listening" | "speaking" | "grammar" | "writing";
+  unitId: string;
+  type: SectionType;
   title: string;
-  content: string; 
+  content?: string;
+  audioFileId?: string;
   // resources: Resource[];
   orderIndex: number;
   // Type-specific data
@@ -26,3 +28,10 @@ export interface Section {
   // readingData?: ReadingSectionData;
   // grammarData?: GrammarSectionData;
 }
+
+export type SectionType =
+  | "reading"
+  | "listening"
+  | "speaking"
+  | "grammar"
+  | "writing";

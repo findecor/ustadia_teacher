@@ -20,7 +20,7 @@ interface EditLessonDialogProps {
   onOpenChange: (open: boolean) => void;
   lesson: Lesson | null;
   onUpdate: (
-    data: Pick<Lesson, "id" | "title" | "description" | "isPublic">
+    data: Pick<Lesson, "id" | "title" | "description" | "isPublished">
   ) => void;
   isLoading?: boolean;
 }
@@ -36,17 +36,26 @@ export function EditLessonDialog({
 
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
-  const [isPublic, setIsPublic] = useState(false);
+  const [isPublished, setIsPublished] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!lesson || !name.trim()) return;
 
+    if (
+      name.trim() === lesson.title &&
+      description.trim() === lesson.description
+    ) {
+      onOpenChange(false);
+
+      return;
+    }
+
     onUpdate({
       id: lesson.id,
       title: name.trim(),
       description: description.trim(),
-      isPublic,
+      isPublished,
     });
   };
 
@@ -55,7 +64,7 @@ export function EditLessonDialog({
 
     setName(lesson.title ?? "");
     setDescription(lesson.description ?? "");
-    setIsPublic(lesson.isPublic ?? false);
+    setIsPublished(lesson.isPublished ?? false);
   }, [lesson, open]);
 
   return (
@@ -101,8 +110,8 @@ export function EditLessonDialog({
 
                 <Switch
                   id="edit-public"
-                  checked={isPublic}
-                  onCheckedChange={setIsPublic}
+                  checked={isPublished}
+                  onCheckedChange={setIsPublished}
                   disabled={isLoading}
                 />
               </Label>

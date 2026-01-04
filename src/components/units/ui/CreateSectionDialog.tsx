@@ -1,4 +1,7 @@
 import { useState } from "react";
+import { useLanguage } from "@/lib/LanguageProvider";
+import { useSections } from "../hooks/useSections";
+import { useUploadFile } from "../hooks/useFile";
 import {
   Dialog,
   DialogContent,
@@ -17,107 +20,159 @@ import {
   MessageCircle,
   Languages,
   PenTool,
+  Upload,
 } from "lucide-react";
-import type { Section } from "@/pages/Lessons";
+import type { Section, SectionType } from "../types";
+import { CreateSectionData } from "@/lib/api/types";
 import { cn } from "@/lib/utils";
+import { toast } from "@/components/ui/sonner";
 
 interface CreateSectionDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  onCreate: (section: Omit<Section, "id" | "resources">) => void;
+  unitId: string;
 }
 
-const sectionTypes: { type: Section["type"]; label: string; icon: React.ReactNode; description: string }[] = [
-  { type: "reading", label: "Reading", icon: <BookOpen className="h-5 w-5" />, description: "Passage with comprehension questions" },
-  { type: "listening", label: "Listening", icon: <Headphones className="h-5 w-5" />, description: "Audio with transcript & questions" },
-  { type: "speaking", label: "Speaking", icon: <MessageCircle className="h-5 w-5" />, description: "Topic with recording questions" },
-  { type: "grammar", label: "Grammar", icon: <Languages className="h-5 w-5" />, description: "Rules & grammar exercises" },
-  { type: "writing", label: "Writing", icon: <PenTool className="h-5 w-5" />, description: "IELTS-style essay writing" },
-];
+const sectionTypes = [
+  {
+    type: "reading",
+    label: "Reading",
+    icon: <BookOpen className="h-5 w-5" />,
+    description: "Passage with comprehension questions",
+  },
+  {
+    type: "listening",
+    label: "Listening",
+    icon: <Headphones className="h-5 w-5" />,
+    description: "Audio with transcript & questions",
+  },
+  {
+    type: "speaking",
+    label: "Speaking",
+    icon: <MessageCircle className="h-5 w-5" />,
+    description: "Topic with recording questions",
+  },
+  {
+    type: "grammar",
+    label: "Grammar",
+    icon: <Languages className="h-5 w-5" />,
+    description: "Rules & grammar exercises",
+  },
+  {
+    type: "writing",
+    label: "Writing",
+    icon: <PenTool className="h-5 w-5" />,
+    description: "IELTS-style essay writing",
+  },
+] as const;
 
-export function CreateSectionDialog({ open, onOpenChange, onCreate }: CreateSectionDialogProps) {
-  const [selectedType, setSelectedType] = useState<Section["type"] | null>(null);
+export function CreateSectionDialog({
+  open,
+  onOpenChange,
+  unitId,
+}: CreateSectionDialogProps) {
+  const { t } = useLanguage();
+  const { sections, createSection } = useSections(unitId);
+  const { uploadFile } = useUploadFile();
+
+  const [isLoading, setIsLoading] = useState(false);
+  const [selectedType, setSelectedType] = useState<SectionType | null>(null);
   const [title, setTitle] = useState("");
+  const [content, setContent] = useState("");
+  const [audioFile, setAudioFile] = useState<File | null>(null);
+  const maxOrderIndex = sections.length
+    ? Math.max(...sections.map((u) => u.orderIndex))
+    : 0;
+  const disabled =
+    isLoading || !selectedType || !title.trim() || selectedType === "listening"
+      ? !audioFile
+      : !content.trim();
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const resetState = () => {
+    setSelectedType(null);
+    setTitle("");
+    setContent("");
+    setAudioFile(null);
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+
     if (!selectedType || !title.trim()) return;
+
+    if (selectedType == "listening" && !audioFile) {
+      return;
+    }
+
+    if (selectedType != "listening" && !content.trim()) {
+      return;
+    }
+
+    setIsLoading(true);
 
     const baseSection = {
       type: selectedType,
       title: title.trim(),
-      content: "",
+      order_index: maxOrderIndex + 1,
     };
 
-    // Create type-specific default data
-    let sectionData: Omit<Section, "id" | "resources" | "order"> = baseSection;
+    let sectionData: CreateSectionData = baseSection;
 
     switch (selectedType) {
-      case "reading":
+      case "listening": {
+        const audioId = await handleUploadFile(audioFile);
+        if (!audioId) return;
+
         sectionData = {
           ...baseSection,
-          readingData: {
-            passageTitle: "",
-            passageText: "",
-            questions: [],
-          },
+          audio_file_id: audioId,
         };
         break;
-      case "listening":
+      }
+
+      default:
         sectionData = {
           ...baseSection,
-          listeningData: {
-            audioUrl: "",
-            audioFileName: "",
-            transcript: "",
-            questions: [],
-          },
-        };
-        break;
-      case "speaking":
-        sectionData = {
-          ...baseSection,
-          speakingData: {
-            topic: "",
-            description: "",
-            questions: [],
-          },
-        };
-        break;
-      case "grammar":
-        sectionData = {
-          ...baseSection,
-          grammarData: {
-            title: "",
-            description: "",
-            questions: [],
-          },
-        };
-        break;
-      case "writing":
-        sectionData = {
-          ...baseSection,
-          writingData: {
-            topic: "",
-            writingType: "agree-disagree",
-            prompt: "",
-            wordLimit: { min: 250, max: 300 },
-            allowImageUpload: true,
-          },
+          content: content,
         };
         break;
     }
 
-    onCreate(sectionData);
+    try {
+      const res = await createSection(sectionData);
 
-    setSelectedType(null);
-    setTitle("");
+      toast.success(t("section.created"));
+    } catch (error) {
+      toast.success(t("section.createError"));
+      console.log(error);
+    }
+
+    resetState();
+    onOpenChange(false);
+
+    setTimeout(() => {
+      setIsLoading(false);
+    }, 150);
   };
 
   const handleClose = () => {
+    resetState();
     onOpenChange(false);
-    setSelectedType(null);
-    setTitle("");
+  };
+
+  const handleSelectType = (type: SectionType) => {
+    resetState();
+    setSelectedType(type);
+  };
+
+  const handleUploadFile = async (file: File): Promise<string | null> => {
+    try {
+      const res = await uploadFile(file);
+
+      return res.id;
+    } catch (error) {
+      console.log(error);
+    }
   };
 
   return (
@@ -125,21 +180,21 @@ export function CreateSectionDialog({ open, onOpenChange, onCreate }: CreateSect
       <DialogContent className="sm:max-w-lg">
         <form onSubmit={handleSubmit}>
           <DialogHeader>
-            <DialogTitle>Add New Section</DialogTitle>
+            <DialogTitle>{t("section.addNew")}</DialogTitle>
             <DialogDescription>
-              Choose a section type and add content for your lesson.
+              {t("section.dialog.subtitle")}
             </DialogDescription>
           </DialogHeader>
           <div className="grid gap-4 py-4">
             {/* Section Type Selection */}
             <div className="grid gap-2">
-              <Label>Section Type</Label>
+              <Label>{t("section.type")}</Label>
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                 {sectionTypes.map((st) => (
                   <button
                     key={st.type}
                     type="button"
-                    onClick={() => setSelectedType(st.type)}
+                    onClick={() => handleSelectType(st.type)}
                     className={cn(
                       "flex flex-col items-center gap-2 p-3 rounded-lg border transition-all text-center",
                       selectedType === st.type
@@ -154,30 +209,72 @@ export function CreateSectionDialog({ open, onOpenChange, onCreate }: CreateSect
               </div>
               {selectedType && (
                 <p className="text-xs text-muted-foreground mt-1">
-                  {sectionTypes.find((s) => s.type === selectedType)?.description}
+                  {
+                    sectionTypes.find((s) => s.type === selectedType)
+                      ?.description
+                  }
                 </p>
               )}
             </div>
 
             {selectedType && (
-              <div className="grid gap-2">
-                <Label htmlFor="section-title">Section Title</Label>
-                <Input
-                  id="section-title"
-                  placeholder={`e.g., ${sectionTypes.find((s) => s.type === selectedType)?.label} Exercise 1`}
-                  value={title}
-                  onChange={(e) => setTitle(e.target.value)}
-                  required
-                />
-              </div>
+              <>
+                {/* Title */}
+                <div className="grid gap-2">
+                  <Label htmlFor="title">Section Title</Label>
+                  <Input
+                    id="title"
+                    value={title}
+                    placeholder={`e.g., ${
+                      sectionTypes.find((s) => s.type === selectedType)?.label
+                    } Exercise 1`}
+                    onChange={(e) => setTitle(e.target.value)}
+                    required
+                  />
+                </div>
+
+                {/* Content */}
+                {selectedType != "listening" && (
+                  <div className="grid gap-2">
+                    <Label htmlFor="content">Content</Label>
+                    <Textarea
+                      id="content"
+                      placeholder="Short description or instructions"
+                      value={content}
+                      onChange={(e) => setContent(e.target.value)}
+                    />
+                  </div>
+                )}
+
+                {/* Listening audio upload */}
+                {selectedType === "listening" && (
+                  <div className="grid gap-2">
+                    <Label>Audio file</Label>
+                    <label className="flex items-center gap-2 px-3 py-2 border rounded-md cursor-pointer hover:bg-muted">
+                      <Upload className="h-4 w-4" />
+                      <span className="text-sm">
+                        {audioFile ? audioFile.name : "Upload audio"}
+                      </span>
+                      <input
+                        type="file"
+                        accept="audio/*"
+                        hidden
+                        onChange={(e) =>
+                          setAudioFile(e.target.files?.[0] || null)
+                        }
+                      />
+                    </label>
+                  </div>
+                )}
+              </>
             )}
           </div>
           <DialogFooter>
             <Button type="button" variant="outline" onClick={handleClose}>
-              Cancel
+              {t("common.cancel")}
             </Button>
-            <Button type="submit" disabled={!selectedType || !title.trim()}>
-              Add Section
+            <Button type="submit" disabled={disabled}>
+              {isLoading ? t("common.creating") : t("section.add")}
             </Button>
           </DialogFooter>
         </form>

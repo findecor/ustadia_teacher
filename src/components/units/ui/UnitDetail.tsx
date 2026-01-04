@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { useLanguage } from "@/lib/LanguageProvider";
 import { useParams, useNavigate } from "react-router-dom";
 import { useUnit } from "../hooks/useUnit";
@@ -25,16 +25,16 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import type { Unit, Section } from "@/pages/Lessons";
 import { SectionEditor } from "./SectionEditor";
 import { CreateSectionDialog } from "./CreateSectionDialog";
 import { cn } from "@/lib/utils";
 import { toast } from "@/components/ui/sonner";
 import { DeleteUnitDialog } from "./DeleteUnitDialog";
 import { EditUnitDialog } from "./EditUnitDialog";
+import { SectionType, Section } from "../types";
 
 const sectionTypeConfig: Record<
-  Section["type"],
+  SectionType,
   { icon: React.ReactNode; label: string; color: string }
 > = {
   reading: {
@@ -77,29 +77,21 @@ export function UnitDetail() {
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
   const [editingSection, setEditingSection] = useState<Section | null>(null);
 
-  const handleCreateSection = async (
-    sectionData: Omit<Section, "id" | "resources">
-  ) => {
-    // const newSection: Section = {
-    //   ...sectionData,
-    //   id: Date.now().toString(),
-    //   resources: [],
-    // };
-    // try {
-    //   await createSection(unit.id, {
-    //     type: sectionData.type,
-    //     title: sectionData.title,
-    //     order_index: unit.sections.length + 1,
-    //   });
-    //   onUpdate({
-    //     ...unit,
-    //     sections: [...unit.sections, newSection],
-    //   });
-    //   setIsCreateOpen(false);
-    // } catch (error) {
-    //   console.error(error);
-    // }
-  };
+  const sectionCounts = useMemo(() => {
+    const counts: Record<SectionType, number> = {
+      listening: 0,
+      reading: 0,
+      writing: 0,
+      speaking: 0,
+      grammar: 0,
+    };
+
+    unit?.sections.forEach((s) => {
+      counts[s.type]++;
+    });
+
+    return counts;
+  }, [unit?.sections]);
 
   const handleUpdateSection = (updatedSection: Section) => {
     // onUpdate({
@@ -232,7 +224,8 @@ export function UnitDetail() {
       <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
         {(Object.keys(sectionTypeConfig) as Section["type"][]).map((type) => {
           const config = sectionTypeConfig[type];
-          const count = unit?.sections.filter((s) => s.type === type).length;
+          const count = sectionCounts[type];
+
           return (
             <Card
               key={type}
@@ -240,7 +233,6 @@ export function UnitDetail() {
                 "cursor-pointer transition-all hover:shadow-card-hover",
                 count > 0 && "border-primary/20"
               )}
-              onClick={() => setIsCreateOpen(true)}
             >
               <CardContent className="p-3 flex items-center gap-3">
                 <div className={cn("p-2 rounded-lg", config.color)}>
@@ -261,14 +253,16 @@ export function UnitDetail() {
       {/* Sections List */}
       <div className="space-y-4">
         <div className="flex items-center justify-between">
-          <h2 className="text-lg font-semibold text-foreground">Sections</h2>
+          <h2 className="text-lg font-semibold text-foreground">
+            {t("sections")}
+          </h2>
           <Button
             onClick={() => setIsCreateOpen(true)}
             size="sm"
             className="gap-2"
           >
             <Plus className="h-4 w-4" />
-            Add Section
+            {t("section.add")}
           </Button>
         </div>
 
@@ -331,10 +325,10 @@ export function UnitDetail() {
               <BookOpen className="h-6 w-6 text-muted-foreground" />
             </div>
             <h3 className="mt-3 font-medium text-foreground">
-              No sections yet
+              {t("section.noSections")}
             </h3>
             <p className="mt-1 text-sm text-muted-foreground text-center max-w-xs">
-              Add reading, listening, speaking, grammar, or writing sections
+              {t("section.description")}
             </p>
             <Button
               onClick={() => setIsCreateOpen(true)}
@@ -342,18 +336,14 @@ export function UnitDetail() {
               size="sm"
             >
               <Plus className="h-4 w-4" />
-              Add First Section
+              {t("section.addFirst")}
             </Button>
           </div>
         )}
       </div>
 
-      <CreateSectionDialog
-        open={isCreateOpen}
-        onOpenChange={setIsCreateOpen}
-        onCreate={handleCreateSection}
-      />
-
+      <CreateSectionDialog unitId={unitId} open={isCreateOpen} onOpenChange={setIsCreateOpen} />
+{/* 
       {editingSection && (
         <SectionEditor
           section={editingSection}
@@ -361,7 +351,7 @@ export function UnitDetail() {
           onOpenChange={(open) => !open && setEditingSection(null)}
           onSave={handleUpdateSection}
         />
-      )}
+      )} */}
 
       <EditUnitDialog
         open={isEditOpen}

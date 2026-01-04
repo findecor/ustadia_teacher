@@ -62,14 +62,14 @@ export function LessonDetail() {
     id: string;
     title: string;
     description: string;
-    isPublic: boolean;
+    isPublished: boolean;
   }) => {
     setIsEditing(true);
     try {
       await updateLesson({
         name: data.title,
         description: data.description,
-        isPublic: data.isPublic,
+        isPublished: data.isPublished,
       });
       setIsEditOpen(false);
       toast.success(t("lessons.lesson.updated"));
@@ -143,10 +143,10 @@ export function LessonDetail() {
               <h1 className="text-2xl font-bold text-foreground">
                 {isLoading ? <Skeleton className="h-8 w-64" /> : lesson?.title}
               </h1>
-              <Badge variant={lesson?.isPublic ? "default" : "secondary"}>
+              <Badge variant={lesson?.isPublished ? "default" : "secondary"}>
                 {isLoading ? (
                   <Skeleton className="h-4 w-8" />
-                ) : lesson?.isPublic ? (
+                ) : lesson?.isPublished ? (
                   t("common.public")
                 ) : (
                   t("common.private")

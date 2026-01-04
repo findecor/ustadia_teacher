@@ -38,6 +38,10 @@ export function EditUnitDialog({
     e.preventDefault();
     if (!unit || !name.trim()) return;
 
+    if (name.trim() === unit.title && description.trim() === unit.description) {
+      onOpenChange(false);
+    }
+
     onUpdate({
       id: unit.id,
       title: name.trim(),
