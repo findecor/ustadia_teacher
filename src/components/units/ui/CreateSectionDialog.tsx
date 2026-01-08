@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useLanguage } from "@/lib/LanguageProvider";
 import { useSections } from "../hooks/useSections";
 import { useUploadFile } from "../hooks/useFile";
+import { useNavigate } from "react-router-dom";
 import {
   Dialog,
   DialogContent,
@@ -13,7 +14,6 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
 import {
   BookOpen,
   Headphones,
@@ -22,7 +22,7 @@ import {
   PenTool,
   Upload,
 } from "lucide-react";
-import type { Section, SectionType } from "../types";
+import type { SectionType } from "../types";
 import { CreateSectionData } from "@/lib/api/types";
 import { cn } from "@/lib/utils";
 import { toast } from "@/components/ui/sonner";
@@ -74,6 +74,7 @@ export function CreateSectionDialog({
   const { t } = useLanguage();
   const { sections, createSection } = useSections(unitId);
   const { uploadFile } = useUploadFile();
+  const navigate = useNavigate();
 
   const [isLoading, setIsLoading] = useState(false);
   const [selectedType, setSelectedType] = useState<SectionType | null>(null);
@@ -83,16 +84,14 @@ export function CreateSectionDialog({
   const maxOrderIndex = sections.length
     ? Math.max(...sections.map((u) => u.orderIndex))
     : 0;
-  const disabled =
-    isLoading || !selectedType || !title.trim() || selectedType === "listening"
-      ? !audioFile
-      : !content.trim();
+  const disabled = isLoading || !selectedType || !title.trim();
+
+  // ||
+  // (selectedType === "listening" ? !audioFile : !content.trim());
 
   const resetState = () => {
     setSelectedType(null);
     setTitle("");
-    setContent("");
-    setAudioFile(null);
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -100,48 +99,46 @@ export function CreateSectionDialog({
 
     if (!selectedType || !title.trim()) return;
 
-    if (selectedType == "listening" && !audioFile) {
-      return;
-    }
+    // if (selectedType == "listening" && !audioFile) {
+    //   return;
+    // }
 
-    if (selectedType != "listening" && !content.trim()) {
-      return;
-    }
+    // if (selectedType != "listening" && !content.trim()) {
+    //   return;
+    // }
 
     setIsLoading(true);
 
-    const baseSection = {
+    const sectionData: CreateSectionData = {
       type: selectedType,
       title: title.trim(),
       order_index: maxOrderIndex + 1,
     };
 
-    let sectionData: CreateSectionData = baseSection;
+    // switch (selectedType) {
+    //   case "listening": {
+    //     const audioId = await handleUploadFile(audioFile);
+    //     if (!audioId) return;
 
-    switch (selectedType) {
-      case "listening": {
-        const audioId = await handleUploadFile(audioFile);
-        if (!audioId) return;
+    //     sectionData = {
+    //       ...baseSection,
+    //       audio_file_id: audioId,
+    //     };
+    //     break;
+    //   }
 
-        sectionData = {
-          ...baseSection,
-          audio_file_id: audioId,
-        };
-        break;
-      }
-
-      default:
-        sectionData = {
-          ...baseSection,
-          content: content,
-        };
-        break;
-    }
+    //   default:
+    //     sectionData = {
+    //       ...baseSection,
+    //       content: content,
+    //     };
+    //     break;
+    // }
 
     try {
       const res = await createSection(sectionData);
 
-      toast.success(t("section.created"));
+      navigate(`/units/${unitId}/sections/${res.id}`)
     } catch (error) {
       toast.success(t("section.createError"));
       console.log(error);
@@ -221,7 +218,7 @@ export function CreateSectionDialog({
               <>
                 {/* Title */}
                 <div className="grid gap-2">
-                  <Label htmlFor="title">Section Title</Label>
+                  <Label htmlFor="title">{t("section.title")}</Label>
                   <Input
                     id="title"
                     value={title}
@@ -234,9 +231,9 @@ export function CreateSectionDialog({
                 </div>
 
                 {/* Content */}
-                {selectedType != "listening" && (
+                {/* {selectedType != "listening" && (
                   <div className="grid gap-2">
-                    <Label htmlFor="content">Content</Label>
+                    <Label htmlFor="content">{t("section.content")}</Label>
                     <Textarea
                       id="content"
                       placeholder="Short description or instructions"
@@ -244,12 +241,12 @@ export function CreateSectionDialog({
                       onChange={(e) => setContent(e.target.value)}
                     />
                   </div>
-                )}
+                )} */}
 
                 {/* Listening audio upload */}
-                {selectedType === "listening" && (
+                {/* {selectedType === "listening" && (
                   <div className="grid gap-2">
-                    <Label>Audio file</Label>
+                    <Label>{t("section.audioFile")}</Label>
                     <label className="flex items-center gap-2 px-3 py-2 border rounded-md cursor-pointer hover:bg-muted">
                       <Upload className="h-4 w-4" />
                       <span className="text-sm">
@@ -265,7 +262,7 @@ export function CreateSectionDialog({
                       />
                     </label>
                   </div>
-                )}
+                )} */}
               </>
             )}
           </div>

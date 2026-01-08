@@ -104,20 +104,42 @@ const writingTypes = [
   { value: "free", label: "Free Writing" },
 ];
 
-export function SectionEditor({ section, open, onOpenChange, onSave }: SectionEditorProps) {
-  const [title, setTitle] = useState(section.title);
-  const [resources, setResources] = useState<Resource[]>(section.resources);
+export function SectionEditor() {
+  const [title, setTitle] = useState("");
+  const [resources, setResources] = useState<Resource[]>([]);
   const [showResourceInput, setShowResourceInput] = useState(false);
   const [newResourceUrl, setNewResourceUrl] = useState("");
   const [newResourceName, setNewResourceName] = useState("");
-  const [newResourceType, setNewResourceType] = useState<Resource["type"]>("url");
+  const [newResourceType, setNewResourceType] =
+    useState<Resource["type"]>("url");
 
   // Type-specific state
-  const [readingData, setReadingData] = useState(section.readingData || { passageTitle: "", passageText: "", questions: [] });
-  const [listeningData, setListeningData] = useState(section.listeningData || { audioUrl: "", audioFileName: "", transcript: "", questions: [] });
-  const [speakingData, setSpeakingData] = useState(section.speakingData || { topic: "", description: "", questions: [] });
-  const [grammarData, setGrammarData] = useState(section.grammarData || { title: "", description: "", questions: [] });
-  const [writingData, setWritingData] = useState(section.writingData || { topic: "", writingType: "agree-disagree" as const, prompt: "", wordLimit: { min: 250, max: 300 }, allowImageUpload: true });
+  const [readingData, setReadingData] = useState(
+    section.readingData || { passageTitle: "", passageText: "", questions: [] }
+  );
+  const [listeningData, setListeningData] = useState(
+    section.listeningData || {
+      audioUrl: "",
+      audioFileName: "",
+      transcript: "",
+      questions: [],
+    }
+  );
+  const [speakingData, setSpeakingData] = useState(
+    section.speakingData || { topic: "", description: "", questions: [] }
+  );
+  const [grammarData, setGrammarData] = useState(
+    section.grammarData || { title: "", description: "", questions: [] }
+  );
+  const [writingData, setWritingData] = useState(
+    section.writingData || {
+      topic: "",
+      writingType: "agree-disagree" as const,
+      prompt: "",
+      wordLimit: { min: 250, max: 300 },
+      allowImageUpload: true,
+    }
+  );
 
   const config = sectionTypeConfig[section.type];
 
@@ -205,11 +227,20 @@ export function SectionEditor({ section, open, onOpenChange, onSave }: SectionEd
     };
 
     if (type === "reading") {
-      setReadingData({ ...readingData, questions: [...readingData.questions, newQuestion] });
+      setReadingData({
+        ...readingData,
+        questions: [...readingData.questions, newQuestion],
+      });
     } else if (type === "listening") {
-      setListeningData({ ...listeningData, questions: [...listeningData.questions, newQuestion] });
+      setListeningData({
+        ...listeningData,
+        questions: [...listeningData.questions, newQuestion],
+      });
     } else if (type === "grammar") {
-      setGrammarData({ ...grammarData, questions: [...grammarData.questions, newQuestion] });
+      setGrammarData({
+        ...grammarData,
+        questions: [...grammarData.questions, newQuestion],
+      });
     }
   };
 
@@ -219,7 +250,10 @@ export function SectionEditor({ section, open, onOpenChange, onSave }: SectionEd
       question: "",
       maxRecordingTime: 60,
     };
-    setSpeakingData({ ...speakingData, questions: [...speakingData.questions, newQuestion] });
+    setSpeakingData({
+      ...speakingData,
+      questions: [...speakingData.questions, newQuestion],
+    });
   };
 
   const renderReadingEditor = () => (
@@ -228,7 +262,9 @@ export function SectionEditor({ section, open, onOpenChange, onSave }: SectionEd
         <Label>Passage Title</Label>
         <Input
           value={readingData.passageTitle}
-          onChange={(e) => setReadingData({ ...readingData, passageTitle: e.target.value })}
+          onChange={(e) =>
+            setReadingData({ ...readingData, passageTitle: e.target.value })
+          }
           placeholder="Enter the title of the reading passage"
         />
       </div>
@@ -236,7 +272,9 @@ export function SectionEditor({ section, open, onOpenChange, onSave }: SectionEd
         <Label>Passage Text</Label>
         <RichTextEditor
           content={readingData.passageText}
-          onChange={(content) => setReadingData({ ...readingData, passageText: content })}
+          onChange={(content) =>
+            setReadingData({ ...readingData, passageText: content })
+          }
           placeholder="Enter the reading passage content..."
           minHeight="200px"
         />
@@ -244,7 +282,12 @@ export function SectionEditor({ section, open, onOpenChange, onSave }: SectionEd
       <div className="space-y-3">
         <div className="flex items-center justify-between">
           <Label>Questions ({readingData.questions.length})</Label>
-          <Button type="button" size="sm" variant="outline" onClick={() => addQuestion("reading")}>
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            onClick={() => addQuestion("reading")}
+          >
             <Plus className="h-4 w-4 mr-1" /> Add Question
           </Button>
         </div>
@@ -259,7 +302,10 @@ export function SectionEditor({ section, open, onOpenChange, onSave }: SectionEd
               setReadingData({ ...readingData, questions: newQuestions });
             }}
             onDelete={() => {
-              setReadingData({ ...readingData, questions: readingData.questions.filter((_, i) => i !== idx) });
+              setReadingData({
+                ...readingData,
+                questions: readingData.questions.filter((_, i) => i !== idx),
+              });
             }}
           />
         ))}
@@ -274,7 +320,12 @@ export function SectionEditor({ section, open, onOpenChange, onSave }: SectionEd
         <div className="flex gap-2">
           <Input
             value={listeningData.audioFileName || ""}
-            onChange={(e) => setListeningData({ ...listeningData, audioFileName: e.target.value })}
+            onChange={(e) =>
+              setListeningData({
+                ...listeningData,
+                audioFileName: e.target.value,
+              })
+            }
             placeholder="Audio file name"
             className="flex-1"
           />
@@ -307,7 +358,9 @@ export function SectionEditor({ section, open, onOpenChange, onSave }: SectionEd
         <Label>Transcript</Label>
         <RichTextEditor
           content={listeningData.transcript || ""}
-          onChange={(content) => setListeningData({ ...listeningData, transcript: content })}
+          onChange={(content) =>
+            setListeningData({ ...listeningData, transcript: content })
+          }
           placeholder="Enter the audio transcript..."
           minHeight="150px"
         />
@@ -315,7 +368,12 @@ export function SectionEditor({ section, open, onOpenChange, onSave }: SectionEd
       <div className="space-y-3">
         <div className="flex items-center justify-between">
           <Label>Questions ({listeningData.questions.length})</Label>
-          <Button type="button" size="sm" variant="outline" onClick={() => addQuestion("listening")}>
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            onClick={() => addQuestion("listening")}
+          >
             <Plus className="h-4 w-4 mr-1" /> Add Question
           </Button>
         </div>
@@ -330,7 +388,10 @@ export function SectionEditor({ section, open, onOpenChange, onSave }: SectionEd
               setListeningData({ ...listeningData, questions: newQuestions });
             }}
             onDelete={() => {
-              setListeningData({ ...listeningData, questions: listeningData.questions.filter((_, i) => i !== idx) });
+              setListeningData({
+                ...listeningData,
+                questions: listeningData.questions.filter((_, i) => i !== idx),
+              });
             }}
           />
         ))}
@@ -344,7 +405,9 @@ export function SectionEditor({ section, open, onOpenChange, onSave }: SectionEd
         <Label>Topic</Label>
         <Input
           value={speakingData.topic}
-          onChange={(e) => setSpeakingData({ ...speakingData, topic: e.target.value })}
+          onChange={(e) =>
+            setSpeakingData({ ...speakingData, topic: e.target.value })
+          }
           placeholder="Enter the speaking topic"
         />
       </div>
@@ -352,7 +415,9 @@ export function SectionEditor({ section, open, onOpenChange, onSave }: SectionEd
         <Label>Description</Label>
         <RichTextEditor
           content={speakingData.description}
-          onChange={(content) => setSpeakingData({ ...speakingData, description: content })}
+          onChange={(content) =>
+            setSpeakingData({ ...speakingData, description: content })
+          }
           placeholder="Enter detailed instructions for the speaking exercise..."
           minHeight="120px"
         />
@@ -360,7 +425,12 @@ export function SectionEditor({ section, open, onOpenChange, onSave }: SectionEd
       <div className="space-y-3">
         <div className="flex items-center justify-between">
           <Label>Recording Questions ({speakingData.questions.length})</Label>
-          <Button type="button" size="sm" variant="outline" onClick={addSpeakingQuestion}>
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            onClick={addSpeakingQuestion}
+          >
             <Plus className="h-4 w-4 mr-1" /> Add Question
           </Button>
         </div>
@@ -368,13 +438,22 @@ export function SectionEditor({ section, open, onOpenChange, onSave }: SectionEd
           <Card key={q.id} className="bg-muted/30">
             <CardContent className="p-3 space-y-3">
               <div className="flex items-start justify-between gap-2">
-                <span className="text-xs font-medium text-muted-foreground">Q{idx + 1}</span>
+                <span className="text-xs font-medium text-muted-foreground">
+                  Q{idx + 1}
+                </span>
                 <Button
                   type="button"
                   variant="ghost"
                   size="icon"
                   className="h-6 w-6 text-destructive"
-                  onClick={() => setSpeakingData({ ...speakingData, questions: speakingData.questions.filter((_, i) => i !== idx) })}
+                  onClick={() =>
+                    setSpeakingData({
+                      ...speakingData,
+                      questions: speakingData.questions.filter(
+                        (_, i) => i !== idx
+                      ),
+                    })
+                  }
                 >
                   <Trash2 className="h-3 w-3" />
                 </Button>
@@ -395,8 +474,14 @@ export function SectionEditor({ section, open, onOpenChange, onSave }: SectionEd
                   value={q.maxRecordingTime || 60}
                   onChange={(e) => {
                     const newQuestions = [...speakingData.questions];
-                    newQuestions[idx] = { ...q, maxRecordingTime: parseInt(e.target.value) || 60 };
-                    setSpeakingData({ ...speakingData, questions: newQuestions });
+                    newQuestions[idx] = {
+                      ...q,
+                      maxRecordingTime: parseInt(e.target.value) || 60,
+                    };
+                    setSpeakingData({
+                      ...speakingData,
+                      questions: newQuestions,
+                    });
                   }}
                   className="w-24 h-8"
                 />
@@ -414,7 +499,9 @@ export function SectionEditor({ section, open, onOpenChange, onSave }: SectionEd
         <Label>Topic</Label>
         <Input
           value={writingData.topic}
-          onChange={(e) => setWritingData({ ...writingData, topic: e.target.value })}
+          onChange={(e) =>
+            setWritingData({ ...writingData, topic: e.target.value })
+          }
           placeholder="Enter the writing topic"
         />
       </div>
@@ -422,7 +509,9 @@ export function SectionEditor({ section, open, onOpenChange, onSave }: SectionEd
         <Label>Writing Type (IELTS Format)</Label>
         <Select
           value={writingData.writingType}
-          onValueChange={(value: any) => setWritingData({ ...writingData, writingType: value })}
+          onValueChange={(value: any) =>
+            setWritingData({ ...writingData, writingType: value })
+          }
         >
           <SelectTrigger>
             <SelectValue />
@@ -440,7 +529,9 @@ export function SectionEditor({ section, open, onOpenChange, onSave }: SectionEd
         <Label>Prompt</Label>
         <RichTextEditor
           content={writingData.prompt}
-          onChange={(content) => setWritingData({ ...writingData, prompt: content })}
+          onChange={(content) =>
+            setWritingData({ ...writingData, prompt: content })
+          }
           placeholder="Enter the writing prompt or question..."
           minHeight="120px"
         />
@@ -451,7 +542,15 @@ export function SectionEditor({ section, open, onOpenChange, onSave }: SectionEd
           <Input
             type="number"
             value={writingData.wordLimit?.min || 250}
-            onChange={(e) => setWritingData({ ...writingData, wordLimit: { ...writingData.wordLimit!, min: parseInt(e.target.value) || 250 } })}
+            onChange={(e) =>
+              setWritingData({
+                ...writingData,
+                wordLimit: {
+                  ...writingData.wordLimit!,
+                  min: parseInt(e.target.value) || 250,
+                },
+              })
+            }
           />
         </div>
         <div className="grid gap-2">
@@ -459,14 +558,24 @@ export function SectionEditor({ section, open, onOpenChange, onSave }: SectionEd
           <Input
             type="number"
             value={writingData.wordLimit?.max || 300}
-            onChange={(e) => setWritingData({ ...writingData, wordLimit: { ...writingData.wordLimit!, max: parseInt(e.target.value) || 300 } })}
+            onChange={(e) =>
+              setWritingData({
+                ...writingData,
+                wordLimit: {
+                  ...writingData.wordLimit!,
+                  max: parseInt(e.target.value) || 300,
+                },
+              })
+            }
           />
         </div>
       </div>
       <div className="flex items-center gap-3">
         <Switch
           checked={writingData.allowImageUpload}
-          onCheckedChange={(checked) => setWritingData({ ...writingData, allowImageUpload: checked })}
+          onCheckedChange={(checked) =>
+            setWritingData({ ...writingData, allowImageUpload: checked })
+          }
         />
         <Label>Allow image upload (for handwritten answers)</Label>
       </div>
@@ -479,7 +588,9 @@ export function SectionEditor({ section, open, onOpenChange, onSave }: SectionEd
         <Label>Grammar Topic Title</Label>
         <Input
           value={grammarData.title}
-          onChange={(e) => setGrammarData({ ...grammarData, title: e.target.value })}
+          onChange={(e) =>
+            setGrammarData({ ...grammarData, title: e.target.value })
+          }
           placeholder="e.g., Present Perfect Tense"
         />
       </div>
@@ -487,7 +598,9 @@ export function SectionEditor({ section, open, onOpenChange, onSave }: SectionEd
         <Label>Description & Rules</Label>
         <RichTextEditor
           content={grammarData.description}
-          onChange={(content) => setGrammarData({ ...grammarData, description: content })}
+          onChange={(content) =>
+            setGrammarData({ ...grammarData, description: content })
+          }
           placeholder="Enter grammar rules, explanations, and examples..."
           minHeight="180px"
         />
@@ -495,7 +608,12 @@ export function SectionEditor({ section, open, onOpenChange, onSave }: SectionEd
       <div className="space-y-3">
         <div className="flex items-center justify-between">
           <Label>Questions ({grammarData.questions.length})</Label>
-          <Button type="button" size="sm" variant="outline" onClick={() => addQuestion("grammar")}>
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            onClick={() => addQuestion("grammar")}
+          >
             <Plus className="h-4 w-4 mr-1" /> Add Question
           </Button>
         </div>
@@ -510,7 +628,10 @@ export function SectionEditor({ section, open, onOpenChange, onSave }: SectionEd
               setGrammarData({ ...grammarData, questions: newQuestions });
             }}
             onDelete={() => {
-              setGrammarData({ ...grammarData, questions: grammarData.questions.filter((_, i) => i !== idx) });
+              setGrammarData({
+                ...grammarData,
+                questions: grammarData.questions.filter((_, i) => i !== idx),
+              });
             }}
           />
         ))}
@@ -523,10 +644,14 @@ export function SectionEditor({ section, open, onOpenChange, onSave }: SectionEd
       <DialogContent className="sm:max-w-3xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <div className="flex items-center gap-3">
-            <div className={cn("p-2 rounded-lg", config.color)}>{config.icon}</div>
+            <div className={cn("p-2 rounded-lg", config.color)}>
+              {config.icon}
+            </div>
             <div>
               <DialogTitle>Edit {config.label} Section</DialogTitle>
-              <DialogDescription>Configure content and questions for this section.</DialogDescription>
+              <DialogDescription>
+                Configure content and questions for this section.
+              </DialogDescription>
             </div>
           </div>
         </DialogHeader>
@@ -534,7 +659,9 @@ export function SectionEditor({ section, open, onOpenChange, onSave }: SectionEd
         <Tabs defaultValue="content" className="w-full">
           <TabsList className="grid w-full grid-cols-2">
             <TabsTrigger value="content">Content</TabsTrigger>
-            <TabsTrigger value="resources">Resources ({resources.length})</TabsTrigger>
+            <TabsTrigger value="resources">
+              Resources ({resources.length})
+            </TabsTrigger>
           </TabsList>
 
           <TabsContent value="content" className="space-y-4 mt-4">
@@ -547,11 +674,7 @@ export function SectionEditor({ section, open, onOpenChange, onSave }: SectionEd
               />
             </div>
 
-            {section.type === "reading" && renderReadingEditor()}
-            {section.type === "listening" && renderListeningEditor()}
-            {section.type === "speaking" && renderSpeakingEditor()}
-            {section.type === "writing" && renderWritingEditor()}
-            {section.type === "grammar" && renderGrammarEditor()}
+            <div>section</div>
           </TabsContent>
 
           <TabsContent value="resources" className="space-y-4 mt-4">
@@ -569,7 +692,13 @@ export function SectionEditor({ section, open, onOpenChange, onSave }: SectionEd
                   Add URL
                 </Button>
                 <label>
-                  <Button type="button" variant="outline" size="sm" className="gap-1" asChild>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    className="gap-1"
+                    asChild
+                  >
                     <span>
                       <Upload className="h-3.5 w-3.5" />
                       Upload
@@ -590,7 +719,9 @@ export function SectionEditor({ section, open, onOpenChange, onSave }: SectionEd
                 <CardContent className="p-3 space-y-3">
                   <div className="grid grid-cols-2 gap-2">
                     <div>
-                      <Label htmlFor="resource-name" className="text-xs">Name</Label>
+                      <Label htmlFor="resource-name" className="text-xs">
+                        Name
+                      </Label>
                       <Input
                         id="resource-name"
                         placeholder="Resource name"
@@ -600,11 +731,15 @@ export function SectionEditor({ section, open, onOpenChange, onSave }: SectionEd
                       />
                     </div>
                     <div>
-                      <Label htmlFor="resource-type" className="text-xs">Type</Label>
+                      <Label htmlFor="resource-type" className="text-xs">
+                        Type
+                      </Label>
                       <select
                         id="resource-type"
                         value={newResourceType}
-                        onChange={(e) => setNewResourceType(e.target.value as Resource["type"])}
+                        onChange={(e) =>
+                          setNewResourceType(e.target.value as Resource["type"])
+                        }
                         className="flex h-8 w-full rounded-md border border-input bg-background px-3 py-1 text-sm ring-offset-background"
                       >
                         <option value="url">URL</option>
@@ -617,7 +752,9 @@ export function SectionEditor({ section, open, onOpenChange, onSave }: SectionEd
                     </div>
                   </div>
                   <div>
-                    <Label htmlFor="resource-url" className="text-xs">URL</Label>
+                    <Label htmlFor="resource-url" className="text-xs">
+                      URL
+                    </Label>
                     <Input
                       id="resource-url"
                       placeholder="https://..."
@@ -639,7 +776,9 @@ export function SectionEditor({ section, open, onOpenChange, onSave }: SectionEd
                       type="button"
                       size="sm"
                       onClick={handleAddResource}
-                      disabled={!newResourceUrl.trim() || !newResourceName.trim()}
+                      disabled={
+                        !newResourceUrl.trim() || !newResourceName.trim()
+                      }
                     >
                       Add
                     </Button>
@@ -659,7 +798,9 @@ export function SectionEditor({ section, open, onOpenChange, onSave }: SectionEd
                       {resourceTypeIcons[resource.type]}
                     </div>
                     <div className="flex-1 min-w-0">
-                      <p className="text-sm font-medium truncate">{resource.name}</p>
+                      <p className="text-sm font-medium truncate">
+                        {resource.name}
+                      </p>
                       <p className="text-xs text-muted-foreground truncate">
                         {resource.size || resource.url}
                       </p>
@@ -685,7 +826,11 @@ export function SectionEditor({ section, open, onOpenChange, onSave }: SectionEd
         </Tabs>
 
         <DialogFooter>
-          <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => onOpenChange(false)}
+          >
             Cancel
           </Button>
           <Button onClick={handleSave}>Save Changes</Button>
@@ -703,12 +848,19 @@ interface QuestionEditorProps {
   onDelete: () => void;
 }
 
-function QuestionEditor({ question, index, onChange, onDelete }: QuestionEditorProps) {
+function QuestionEditor({
+  question,
+  index,
+  onChange,
+  onDelete,
+}: QuestionEditorProps) {
   return (
     <Card className="bg-muted/30">
       <CardContent className="p-3 space-y-3">
         <div className="flex items-start justify-between gap-2">
-          <span className="text-xs font-medium text-muted-foreground">Question {index + 1}</span>
+          <span className="text-xs font-medium text-muted-foreground">
+            Question {index + 1}
+          </span>
           <Button
             type="button"
             variant="ghost"
@@ -723,7 +875,9 @@ function QuestionEditor({ question, index, onChange, onDelete }: QuestionEditorP
         <div className="grid gap-2">
           <Input
             value={question.question}
-            onChange={(e) => onChange({ ...question, question: e.target.value })}
+            onChange={(e) =>
+              onChange({ ...question, question: e.target.value })
+            }
             placeholder="Enter the question"
           />
         </div>
@@ -733,7 +887,9 @@ function QuestionEditor({ question, index, onChange, onDelete }: QuestionEditorP
             <Label className="text-xs">Question Type</Label>
             <Select
               value={question.type}
-              onValueChange={(value: SectionQuestion["type"]) => onChange({ ...question, type: value })}
+              onValueChange={(value: SectionQuestion["type"]) =>
+                onChange({ ...question, type: value })
+              }
             >
               <SelectTrigger className="h-8">
                 <SelectValue />
@@ -752,7 +908,9 @@ function QuestionEditor({ question, index, onChange, onDelete }: QuestionEditorP
             <Input
               type="number"
               value={question.points}
-              onChange={(e) => onChange({ ...question, points: parseInt(e.target.value) || 0 })}
+              onChange={(e) =>
+                onChange({ ...question, points: parseInt(e.target.value) || 0 })
+              }
               className="h-8"
             />
           </div>
@@ -766,7 +924,9 @@ function QuestionEditor({ question, index, onChange, onDelete }: QuestionEditorP
                 <Input
                   value={opt}
                   onChange={(e) => {
-                    const newOptions = [...(question.options || ["", "", "", ""])];
+                    const newOptions = [
+                      ...(question.options || ["", "", "", ""]),
+                    ];
                     newOptions[optIdx] = e.target.value;
                     onChange({ ...question, options: newOptions });
                   }}
@@ -782,7 +942,9 @@ function QuestionEditor({ question, index, onChange, onDelete }: QuestionEditorP
                 />
               </div>
             ))}
-            <p className="text-xs text-muted-foreground">Select the correct answer</p>
+            <p className="text-xs text-muted-foreground">
+              Select the correct answer
+            </p>
           </div>
         )}
 
@@ -791,7 +953,9 @@ function QuestionEditor({ question, index, onChange, onDelete }: QuestionEditorP
             <Label className="text-xs">Correct Answer</Label>
             <Select
               value={question.correctAnswer as string}
-              onValueChange={(value) => onChange({ ...question, correctAnswer: value })}
+              onValueChange={(value) =>
+                onChange({ ...question, correctAnswer: value })
+              }
             >
               <SelectTrigger className="h-8">
                 <SelectValue placeholder="Select answer" />
@@ -809,7 +973,9 @@ function QuestionEditor({ question, index, onChange, onDelete }: QuestionEditorP
             <Label className="text-xs">Correct Answer</Label>
             <Input
               value={question.correctAnswer as string}
-              onChange={(e) => onChange({ ...question, correctAnswer: e.target.value })}
+              onChange={(e) =>
+                onChange({ ...question, correctAnswer: e.target.value })
+              }
               placeholder="Enter the correct answer"
               className="h-8"
             />
@@ -817,7 +983,9 @@ function QuestionEditor({ question, index, onChange, onDelete }: QuestionEditorP
         )}
 
         {question.type === "short-answer" && (
-          <p className="text-xs text-muted-foreground">Short answer questions are graded manually</p>
+          <p className="text-xs text-muted-foreground">
+            Short answer questions are graded manually
+          </p>
         )}
       </CardContent>
     </Card>

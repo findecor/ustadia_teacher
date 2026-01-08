@@ -18,7 +18,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { UnitCard } from "./UnitCard";
-import { CreateUnitDialog } from "../CreateUnitDialog";
+import { CreateUnitDialog } from "./CreateUnitDialog";
 import { useLanguage } from "@/lib/LanguageProvider";
 import { toast } from "@/components/ui/sonner";
 import { useNavigate, useParams } from "react-router-dom";

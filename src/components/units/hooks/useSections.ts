@@ -3,7 +3,7 @@ import { sectionsApi } from "@/lib/api/sections";
 import { CreateSectionData, SectionResponse } from "@/lib/api/types";
 import { Section } from "../types";
 
-function mapSection(section: SectionResponse, unitId: string): Section {
+function mapSection(section: SectionResponse): Section {
   return {
     id: section.id,
     unitId: section.unit_id,
@@ -23,7 +23,7 @@ export function useSections(unitId: string) {
     setIsLoading(true);
     try {
       const res = await sectionsApi.getAll(unitId);
-      setSections(res.map((s) => mapSection(s, unitId)));
+      setSections(res.map((s) => mapSection(s)));
     } finally {
       setIsLoading(false);
     }
@@ -33,9 +33,11 @@ export function useSections(unitId: string) {
     load();
   }, [load]);
 
-  const createSection = async (data: CreateSectionData) => {
+  const createSection = async (data: CreateSectionData): Promise<Section> => {
     const section = await sectionsApi.create(unitId, data);
-    setSections((prev) => [mapSection(section, unitId), ...prev]);
+    setSections((prev) => [mapSection(section), ...prev]);
+
+    return mapSection(section)
   };
 
   const deleteSection = async (sectionId: string) => {

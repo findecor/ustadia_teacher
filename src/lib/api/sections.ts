@@ -10,6 +10,18 @@ export const sectionsApi = {
       body: JSON.stringify(data),
     }),
 
+  update: (
+    sectionId: string,
+    data: CreateSectionData
+  ): Promise<SectionResponse> =>
+    apiFetch<SectionResponse>(`${BASE}/sections/${sectionId}`, {
+      method: "PUT",
+      body: JSON.stringify(data),
+    }),
+
+  getById: (sectionId: string): Promise<SectionResponse> =>
+    apiFetch<SectionResponse>(`${BASE}/sections/${sectionId}`),
+
   remove: (sectionId: string): Promise<void> =>
     apiFetch<void>(`${BASE}/sections/${sectionId}`, {
       method: "DELETE",

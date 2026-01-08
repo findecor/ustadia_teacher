@@ -40,14 +40,14 @@ export function LessonsContainer() {
     id: string;
     title: string;
     description: string;
-    isPublic: boolean;
+    isPublished: boolean;
   }) => {
     setIsEditing(true);
     try {
       await updateLesson(data.id, {
         name: data.title,
         description: data.description,
-        isPublic: data.isPublic,
+        isPublished: data.isPublished,
       });
       setIsEditOpen(false);
       setSelectedLesson(null);

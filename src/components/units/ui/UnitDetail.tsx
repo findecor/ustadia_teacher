@@ -2,13 +2,15 @@ import { useState, useMemo } from "react";
 import { useLanguage } from "@/lib/LanguageProvider";
 import { useParams, useNavigate } from "react-router-dom";
 import { useUnit } from "../hooks/useUnit";
+import { useSections } from "../hooks/useSections";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   ArrowLeft,
   Plus,
   Trash2,
+  Loader2,
   BookOpen,
   Headphones,
   MessageCircle,
@@ -25,13 +27,12 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { SectionEditor } from "./SectionEditor";
 import { CreateSectionDialog } from "./CreateSectionDialog";
 import { cn } from "@/lib/utils";
 import { toast } from "@/components/ui/sonner";
 import { DeleteUnitDialog } from "./DeleteUnitDialog";
 import { EditUnitDialog } from "./EditUnitDialog";
-import { SectionType, Section } from "../types";
+import { SectionType } from "../types";
 
 const sectionTypeConfig: Record<
   SectionType,
@@ -67,15 +68,15 @@ const sectionTypeConfig: Record<
 export function UnitDetail() {
   const navigate = useNavigate();
   const { t } = useLanguage();
-  const { id: lessonId } = useParams<{ id: string }>();
-  const { unitId } = useParams<{ unitId: string }>();
+  const { id: lessonId, unitId } = useParams<{ id: string; unitId: string }>();
   const { unit, isLoading, updateUnit, deleteUnit } = useUnit(unitId);
+  const { isLoading: issectionsLoading, sections, deleteSection } = useSections(unitId);
   const [isCreateOpen, setIsCreateOpen] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
   const [isEditOpen, setIsEditOpen] = useState(false);
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
-  const [editingSection, setEditingSection] = useState<Section | null>(null);
+  const [deletingSection, setDeletingSection] = useState<string>("");
 
   const sectionCounts = useMemo(() => {
     const counts: Record<SectionType, number> = {
@@ -86,30 +87,29 @@ export function UnitDetail() {
       grammar: 0,
     };
 
-    unit?.sections.forEach((s) => {
-      counts[s.type]++;
-    });
+    if (!sections?.length) {
+      return counts;
+    }
+
+    for (const s of sections) {
+      counts[s.type] = (counts[s.type] ?? 0) + 1;
+    }
 
     return counts;
-  }, [unit?.sections]);
-
-  const handleUpdateSection = (updatedSection: Section) => {
-    // onUpdate({
-    //   ...unit,
-    //   sections: unit.sections.map((s) =>
-    //     s.id === updatedSection.id ? updatedSection : s
-    //   ),
-    // });
-    // setEditingSection(null);
-  };
+  }, [sections]);
 
   const handleDeleteSection = async (sectionId: string) => {
-    // try {
-    //   await deleteSection(sectionId);
-    //   onDeleteSection(sectionId);
-    // } catch (error) {
-    //   console.error(error);
-    // }
+    setDeletingSection(sectionId);
+
+    try {
+      await deleteSection(sectionId);
+      toast.success(t("section.deleted"));
+    } catch (error) {
+      toast.error(t("section.deleteError"));
+      console.error(error);
+    } finally {
+      setDeletingSection("");
+    }
   };
 
   const handleUpdateUnit = async (data: {
@@ -126,9 +126,9 @@ export function UnitDetail() {
         lesson_id: lessonId,
       });
       setIsEditOpen(false);
-      toast.success(t("unit.updated") || "Unit updated");
+      toast.success(t("unit.updated"));
     } catch (error) {
-      toast.error(t("unit.updateError") || "Failed to update unit");
+      toast.error(t("unit.updateError"));
       console.error(error);
     } finally {
       setTimeout(() => {
@@ -205,7 +205,7 @@ export function UnitDetail() {
                 onClick={() => setIsEditOpen(true)}
               >
                 <Edit className="mr-2 h-4 w-4" />
-                {t("common.edit") || "Edit"}
+                {t("common.edit")}
               </DropdownMenuItem>
               <DropdownMenuSeparator />
               <DropdownMenuItem
@@ -222,7 +222,7 @@ export function UnitDetail() {
 
       {/* Section Types Overview */}
       <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
-        {(Object.keys(sectionTypeConfig) as Section["type"][]).map((type) => {
+        {(Object.keys(sectionTypeConfig) as SectionType[]).map((type) => {
           const config = sectionTypeConfig[type];
           const count = sectionCounts[type];
 
@@ -266,17 +266,32 @@ export function UnitDetail() {
           </Button>
         </div>
 
-        {unit?.sections.length > 0 ? (
+        {issectionsLoading ? (
+          <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-border bg-card/50 py-16">
+            <div className="rounded-full bg-muted p-4 animate-pulse">
+              <BookOpen className="h-8 w-8 text-muted-foreground" />
+            </div>
+            <h3 className="mt-4 text-md font-medium text-foreground">
+              {t("common.loading")}
+            </h3>
+          </div>
+        ) : sections.length > 0 ? (
           <div className="space-y-3">
-            {unit.sections.map((section) => {
+            {sections.map((section) => {
               const config = sectionTypeConfig[section.type];
               return (
                 <Card
                   key={section.id}
-                  className="cursor-pointer transition-all hover:shadow-card-hover"
-                  onClick={() => setEditingSection(null)}
+                  className={cn(
+                    "transition-all hover:shadow-card-hover cursor-default",
+                    !(section.id === deletingSection) && "cursor-pointer",
+                    section.id === deletingSection && "opacity-70"
+                  )}
+                  onClick={() => {
+                    navigate(`/units/${unitId}/sections/${section.id}`);
+                  }}
                 >
-                  <CardContent className="p-4">
+                  <CardContent className="px-4 py-3.5">
                     <div className="flex items-center gap-4">
                       <GripVertical className="h-5 w-5 text-muted-foreground/50 cursor-grab" />
                       <div
@@ -293,14 +308,6 @@ export function UnitDetail() {
                             {config.label}
                           </span>
                         </div>
-                        <p className="text-sm text-muted-foreground line-clamp-1 mt-0.5">
-                          {section.content || "No content yet"}
-                        </p>
-                        {/* {section.resources.length > 0 && (
-                          <p className="text-xs text-muted-foreground mt-1">
-                            {section.resources.length} resource(s) attached
-                          </p>
-                        )} */}
                       </div>
                       <Button
                         variant="ghost"
@@ -310,8 +317,13 @@ export function UnitDetail() {
                           e.stopPropagation();
                           handleDeleteSection(section.id);
                         }}
+                        disabled={section.id === deletingSection}
                       >
-                        <Trash2 className="h-4 w-4" />
+                        {section.id === deletingSection ? (
+                          <Loader2 className="h-4 w-4 animate-spin" />
+                        ) : (
+                          <Trash2 className="h-4 w-4" />
+                        )}
                       </Button>
                     </div>
                   </CardContent>
@@ -342,16 +354,11 @@ export function UnitDetail() {
         )}
       </div>
 
-      <CreateSectionDialog unitId={unitId} open={isCreateOpen} onOpenChange={setIsCreateOpen} />
-{/* 
-      {editingSection && (
-        <SectionEditor
-          section={editingSection}
-          open={!!editingSection}
-          onOpenChange={(open) => !open && setEditingSection(null)}
-          onSave={handleUpdateSection}
-        />
-      )} */}
+      <CreateSectionDialog
+        unitId={unitId}
+        open={isCreateOpen}
+        onOpenChange={setIsCreateOpen}
+      />
 
       <EditUnitDialog
         open={isEditOpen}

@@ -132,6 +132,7 @@ export const translations: Record<Language, Record<string, string>> = {
     "common.back": "Back",
     "common.cancel": "Cancel",
     "common.save": "Save",
+    "common.saveChanges": "Save Changes",
     "common.edit": "Edit",
     "common.editing": "Editing...",
     "common.delete": "Delete",
@@ -155,6 +156,13 @@ export const translations: Record<Language, Record<string, string>> = {
     "common.empty": "No data available",
     "common.public": "Public",
     "common.private": "Private",
+    "common.content": "Content",
+    "common.resources": "Resources",
+    "common.upload": "Upload",
+    "common.uploading": "Uploading",
+    "common.uploadFile": "Upload file",
+    "common.dragDropHere": "Drag & drop file here",
+    "common.orClickToSelect": "or click to select",
 
     // Student Levels
     "level.beginner": "Beginner",
@@ -283,6 +291,20 @@ export const translations: Record<Language, Record<string, string>> = {
     "section.deleteError": "Failed to delete section",
     "section.updated": "Section updated successfully",
     "section.updateError": "Failed to update section",
+    "section.title": "Section Title",
+    "section.content": "Content",
+    "section.audioFile": "Audio file",
+    "section.edit": "Edit section",
+    "section.configureDescription": "Configure content and resources for this section.",
+
+    "section.attachedResources": "Attached Resources",
+    "section.noResources": "No resources attached yet.",
+
+    "resource.created": "Resource successfully added.",
+    "resource.createError": "Failed to add resource.",
+    "resource.deleted": "Resource successfully deleted.",
+    "resource.deleteError": "Failed to delete resource.",
+
   },
 
   ru: {
@@ -416,6 +438,7 @@ export const translations: Record<Language, Record<string, string>> = {
     "common.back": "Назад",
     "common.cancel": "Отмена",
     "common.save": "Сохранить",
+    "common.saveChanges": "Сохранить изменения",
     "common.edit": "Редактировать",
     "common.editing": "Обновление...",
     "common.delete": "Удалить",
@@ -439,6 +462,13 @@ export const translations: Record<Language, Record<string, string>> = {
     "common.empty": "Данные отсутствуют",
     "common.public": "Общедоступный",
     "common.private": "Приватный",
+    "common.content": "Контент",
+    "common.resources": "Ресуры",
+    "common.upload": "Загрузить",
+    "common.uploading": "Загружается",
+    "common.uploadFile": "Загрузить файл",
+    "common.dragDropHere": "Перетащите файл сюда",
+    "common.orClickToSelect": "или нажмите, чтобы выбрать",
 
     // Student Levels
     "level.beginner": "Новичок",
@@ -567,6 +597,20 @@ export const translations: Record<Language, Record<string, string>> = {
     "section.deleteError": "Ошибка при удалении секции",
     "section.updated": "Секция успешно обновлена",
     "section.updateError": "Ошибка при обновлении секции",
+    "section.title": "Заголовок секции",
+    "section.content": "Содержание",
+    "section.audioFile": "Аудиофайл",
+    "section.edit": "Редактировать секцию",
+    "section.configureDescription": "Настройте содержание и ресурсы для этой секции.",
+
+    "section.attachedResources": "Прикреплённые ресурсы",
+    "section.noResources": "Ресурсы пока не добавлены.",
+
+    "resource.created": "Ресурс успешно добавлен.",
+    "resource.createError": "Ошибка при добавлении ресурса.",
+    "resource.deleted": "Ресурс успешно удалён.",
+    "resource.deleteError": "Ошибка при удалении ресурса.",
+
   },
 
   uz: {
@@ -700,6 +744,7 @@ export const translations: Record<Language, Record<string, string>> = {
     "common.back": "Orqaga",
     "common.cancel": "Bekor qilish",
     "common.save": "Saqlash",
+    "common.saveChanges": "O‘zgarishlarni saqlash",
     "common.edit": "Tahrirlash",
     "common.editing": "Tahrirlanmoqda...",
     "common.delete": "O'chirish",
@@ -723,6 +768,14 @@ export const translations: Record<Language, Record<string, string>> = {
     "common.empty": "Mavjud ma'lumot yo'q",
     "common.public": "Ommaviy",
     "common.private": "Yopiq",
+    "common.content": "Kontent",
+    "common.resources": "Resurslar",
+    "common.upload": "Yuklash",
+    "common.uploading": "Yuklanmoqda",
+    "common.uploadFile": "Fayl yuklash",
+    "common.dragDropHere": "Faylni bu yerga tortib keltiring",
+    "common.orClickToSelect": "yoki tanlash uchun bosing",
+
 
     // Student Levels
     "level.beginner": "Boshlang'ich",
@@ -852,6 +905,19 @@ export const translations: Record<Language, Record<string, string>> = {
     "section.deleteError": "Qismni o'chirishda xato",
     "section.updated": "Qism muvaffaqiyatli yangilandi",
     "section.updateError": "Qismni yangilashda xato",
+    "section.title": "Qism sarlavhasi",
+    "section.content": "Mazmun",
+    "section.audioFile": "Audio fayl",
+    "section.edit": "Qismni tahrirlash",
+    "section.configureDescription": "Ushbu qism uchun mazmun va resurslarni sozlang.",
+
+    "section.attachedResources": "Biriktirilgan resurslar",
+    "section.noResources": "Hozircha hech qanday resurs qo‘shilmagan.",
+
+    "resource.created": "Resurs muvaffaqiyatli qo‘shildi.",
+    "resource.createError": "Resursni qo‘shishda xatolik yuz berdi.",
+    "resource.deleted": "Resurs muvaffaqiyatli o‘chirildi.",
+    "resource.deleteError": "Resursni o‘chirishda xatolik yuz berdi.",
   },
 };
 

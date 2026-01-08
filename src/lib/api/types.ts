@@ -73,8 +73,6 @@ export interface CreateUnitData {
 export interface CreateSectionData {
   title: string;
   type: SectionType;
-  content?: string;
-  audio_file_id?: string;
   order_index: number;
 }
 
@@ -94,4 +92,27 @@ export interface UploadResponse {
   path: string;
   mimetype: string;
   url: string;
+}
+
+export interface SectionResourceResponse {
+  id: string;
+  mimetype: string;
+  filename: string;
+  path: string;
+  url: string;
+  created_at: string;
+}
+
+export interface SectionResourceListResponse {
+  resources: SectionResourceResponse[];
+  total: number;
+  page: number;
+  limit: number;
+  totalPages: number;
+}
+
+export interface CreateSectionResourceResponse {
+  message: string;
+  resource: SectionResourceResponse;
+  success: string;
 }
