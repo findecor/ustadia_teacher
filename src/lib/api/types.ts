@@ -73,6 +73,8 @@ export interface CreateUnitData {
 export interface CreateSectionData {
   title: string;
   type: SectionType;
+  content?: string
+  audio_file_id?: string
   order_index: number;
 }
 
@@ -115,4 +117,24 @@ export interface CreateSectionResourceResponse {
   message: string;
   resource: SectionResourceResponse;
   success: string;
+}
+
+export interface QuestionResponse {
+  id: string;
+  title: string;
+  description: string;
+  xp: number;
+  order_index: number;
+}
+
+export interface CreateQuestionData {
+  title: string;
+  description: string;
+  xp: number;
+}
+
+export interface UpdateQuestionData {
+  title: string;
+  description: string;
+  xp: number;
 }

@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { useLanguage } from "@/lib/LanguageProvider";
 import { useSection } from "../hooks/useSection";
@@ -15,6 +16,9 @@ import {
   Headphones,
   FileText,
   File,
+  Languages,
+  MessageCircle,
+  PenTool,
 } from "lucide-react";
 
 import { toast } from "@/components/ui/sonner";
@@ -24,7 +28,49 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { useEffect, useState } from "react";
+import { RichTextEditor } from "@/components/ui/rich-text-editor";
+import { CreateSectionData } from "@/lib/api/types";
+import { SectionType } from "../types";
+import { cn } from "@/lib/utils";
+
+const sectionContentLabelMap: Record<SectionType, string> = {
+  reading: "section.detail.passageText",
+  listening: "section.detail.transcript",
+  speaking: "section.detail.prompt",
+  grammar: "section.detail.descriptionRules",
+  writing: "section.detail.description",
+};
+
+const sectionTypeConfig: Record<
+  SectionType,
+  { icon: React.ReactNode; label: string; color: string }
+> = {
+  reading: {
+    icon: <BookOpen className="h-4 w-4" />,
+    label: "Reading",
+    color: "bg-blue-500/10 text-blue-600 border-blue-500/30",
+  },
+  listening: {
+    icon: <Headphones className="h-4 w-4" />,
+    label: "Listening",
+    color: "bg-purple-500/10 text-purple-600 border-purple-500/30",
+  },
+  speaking: {
+    icon: <MessageCircle className="h-4 w-4" />,
+    label: "Speaking",
+    color: "bg-green-500/10 text-green-600 border-green-500/30",
+  },
+  grammar: {
+    icon: <Languages className="h-4 w-4" />,
+    label: "Grammar",
+    color: "bg-orange-500/10 text-orange-600 border-orange-500/30",
+  },
+  writing: {
+    icon: <PenTool className="h-4 w-4" />,
+    label: "Writing",
+    color: "bg-pink-500/10 text-pink-600 border-pink-500/30",
+  },
+};
 
 export function SectionDetail() {
   const navigate = useNavigate();
@@ -33,7 +79,8 @@ export function SectionDetail() {
     sectionId: string;
     unitId: string;
   }>();
-  const { section, deleteSection } = useSection(sectionId);
+  const { section, deleteSection, updateSection, isLoading } =
+    useSection(sectionId);
   const {
     resources,
     addResource,
@@ -43,8 +90,53 @@ export function SectionDetail() {
   const { uploadFile } = useUploadFile();
 
   const [title, setTitle] = useState("");
+  const [content, setContent] = useState("");
   const [uploadDialogOpen, setUploadDialogOpen] = useState(false);
   const [deletingResource, setDeletingResource] = useState<string | null>(null);
+  const [isEditing, setIsEditing] = useState(false);
+
+  const handleUpdateSection = async () => {
+    if (!section) return;
+    setIsEditing(true);
+    try {
+      let sectionData: CreateSectionData = {
+        title: title.trim(),
+        type: section.type,
+        order_index: section.orderIndex,
+      };
+
+      switch (section.type) {
+        // case "listening": {
+        //   if (!audioFile) return;
+
+        //   const audioId = await handleUploadFile(audioFile);
+        //   if (!audioId) return;
+
+        //   sectionData = {
+        //     ...sectionData,
+        //     audio_file_id: audioId,
+        //   };
+        //   break;
+        // }
+
+        default: {
+          sectionData = {
+            ...sectionData,
+            content: content,
+          };
+          break;
+        }
+      }
+
+      await updateSection(sectionData);
+      toast.success(t("unit.updated"));
+    } catch (error) {
+      toast.success(t("unit.updateError"));
+      console.log(error);
+    } finally {
+      setIsEditing(false);
+    }
+  };
 
   const handleUploadSectionResource = async (file: File) => {
     try {
@@ -72,8 +164,12 @@ export function SectionDetail() {
   };
 
   useEffect(() => {
-    setTitle(section?.title ?? "");
-  }, [section]);
+    if (!section) return;
+
+    setTitle(section.title ?? "");
+    setContent(section.content ?? "");
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [section?.id, section?.content]);
 
   return (
     <div className="space-y-6">
@@ -88,6 +184,18 @@ export function SectionDetail() {
           <p className="text-sm text-muted-foreground">
             {t("section.configureDescription")}
           </p>
+
+          {section && (
+            <div
+              className={cn(
+                "flex w-min mt-2 items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium border",
+                sectionTypeConfig[section?.type].color
+              )}
+            >
+              {sectionTypeConfig[section?.type].icon}
+              <span>{sectionTypeConfig[section?.type].label}</span>
+            </div>
+          )}
         </div>
       </div>
 
@@ -103,17 +211,45 @@ export function SectionDetail() {
         {/* Content tab */}
         <TabsContent value="content" className="space-y-4 mt-4">
           <div className="grid gap-2">
-            <Label htmlFor="title">Section Title</Label>
+            <Label htmlFor="title">{t("section.form.title")}</Label>
             <Input
               id="title"
-              placeholder="Enter section title"
+              placeholder={t("section.enterSectionTitle")}
               value={title}
-              onChange={() => {}}
+              disabled={isLoading}
+              onChange={(e) => setTitle(e.target.value)}
             />
+          </div>
+
+          <div className="grid gap-2">
+            <Label htmlFor="content">
+              {t(sectionContentLabelMap[section?.type])}
+            </Label>
+            {section?.content !== undefined ? (
+              <RichTextEditor
+                placeholder={t("section.startTyping")}
+                content={content}
+                onChange={setContent}
+                minHeight="120px"
+                className="text-sm"
+              />
+            ) : (
+              <div className="h-[120px] rounded-md border bg-muted animate-pulse" />
+            )}
           </div>
 
           <div className="h-32 rounded-lg border border-dashed flex items-center justify-center text-sm text-muted-foreground">
             Section content goes here
+          </div>
+
+          {/* Footer actions */}
+          <div className="flex justify-end gap-2">
+            <Button variant="outline" onClick={() => navigate(-1)}>
+              {t("common.cancel")}
+            </Button>
+            <Button disabled={isEditing} onClick={handleUpdateSection}>
+              {isEditing ? t("common.editing") : t("common.saveChanges")}
+            </Button>
           </div>
         </TabsContent>
 
@@ -211,14 +347,6 @@ export function SectionDetail() {
           )}
         </TabsContent>
       </Tabs>
-
-      {/* Footer actions */}
-      <div className="flex justify-end gap-2">
-        <Button variant="outline" onClick={() => navigate(-1)}>
-          {t("common.cancel")}
-        </Button>
-        <Button>{t("common.saveChanges")}</Button>
-      </div>
 
       <UploadResourceDialog
         open={uploadDialogOpen}

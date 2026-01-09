@@ -15,7 +15,7 @@ export const sectionsApi = {
     data: CreateSectionData
   ): Promise<SectionResponse> =>
     apiFetch<SectionResponse>(`${BASE}/sections/${sectionId}`, {
-      method: "PUT",
+      method: "PATCH",
       body: JSON.stringify(data),
     }),
 
