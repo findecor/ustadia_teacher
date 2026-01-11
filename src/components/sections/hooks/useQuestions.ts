@@ -1,5 +1,5 @@
 import { useEffect, useState, useCallback } from "react";
-import { questionsApi } from "@/lib/api/questions";
+import { questionsApi } from "@/lib/api/index";
 import {
   CreateQuestionData,
   UpdateQuestionData,
@@ -14,6 +14,7 @@ function mapQuestion(q: QuestionResponse): Question {
     description: q.description,
     xp: q.xp,
     difficulty: q.difficulty,
+    type: q.type,
     orderIndex: q.order_index,
   };
 }

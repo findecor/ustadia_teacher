@@ -169,6 +169,7 @@ export const translations: Record<Language, Record<string, string>> = {
     "common.type": "Type",
     "common.optionalDescription": "Optional description",
     "common.difficulty": "Difficulty",
+    "common.correct": "Correct",
 
     // Student Levels
     "level.beginner": "Beginner",
@@ -336,6 +337,13 @@ export const translations: Record<Language, Record<string, string>> = {
     "difficulty.beginner": "Beginner",
     "difficulty.intermediate": "Intermediate",
     "difficulty.advanced": "Advanced",
+
+    "answers": "Answers",
+    "answers.empty": "No answers yet",
+    "answer.created": "Answer added successfully.",
+    "answer.createError": "Failed to add answer.",
+    "answer.deleted": "Answer deleted successfully.",
+    "answer.deleteError": "Failed to delete answer.",
   },
 
   ru: {
@@ -506,6 +514,7 @@ export const translations: Record<Language, Record<string, string>> = {
     "common.type": "Тип",
     "common.optionalDescription": "Необязательное описание",
     "common.difficulty": "Сложность",
+    "common.correct": "Правильный",
 
     // Student Levels
     "level.beginner": "Новичок",
@@ -673,6 +682,14 @@ export const translations: Record<Language, Record<string, string>> = {
     "difficulty.beginner": "Начальный",
     "difficulty.intermediate": "Средний",
     "difficulty.advanced": "Продвинутый",
+
+    "answers": "Ответы",
+    "answers.empty": "Ответов пока нет.",
+    "answer.created": "Ответ успешно добавлен.",
+    "answer.createError": "Ошибка при добавлении ответа.",
+    "answer.deleted": "Ответ успешно удалён.",
+    "answer.deleteError": "Ошибка при удалении ответа.",
+
   },
 
   uz: {
@@ -843,6 +860,7 @@ export const translations: Record<Language, Record<string, string>> = {
     "common.type": "Turi",
     "common.optionalDescription": "Ixtiyoriy tavsif",
     "common.difficulty": "Qiyinchilik",
+    "common.correct": "To‘g‘ri",
 
     // Student Levels
     "level.beginner": "Boshlang'ich",
@@ -1012,6 +1030,13 @@ export const translations: Record<Language, Record<string, string>> = {
     "difficulty.beginner": "Boshlang‘ich",
     "difficulty.intermediate": "O‘rta",
     "difficulty.advanced": "Yuqori",
+
+    "answers": "Javoblar",
+    "answers.empty": "Hozircha javoblar yo‘q.",
+    "answer.created": "Javob muvaffaqiyatli qo‘shildi.",
+    "answer.createError": "Javobni qo‘shishda xatolik yuz berdi.",
+    "answer.deleted": "Javob muvaffaqiyatli o‘chirildi.",
+    "answer.deleteError": "Javobni o‘chirishda xatolik yuz berdi.",
   },
 };
 

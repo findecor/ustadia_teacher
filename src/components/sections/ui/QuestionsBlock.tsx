@@ -3,7 +3,7 @@ import { useQuestions } from "../hooks/useQuestions";
 import { useLanguage } from "@/lib/LanguageProvider";
 
 import { toast } from "@/components/ui/sonner";
-import { Plus, Loader2 } from "lucide-react";
+import { Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -33,11 +33,16 @@ interface QuestionsBlockProps {
 
 export function QuestionsBlock({ sectionId, unitId }: QuestionsBlockProps) {
   const { t } = useLanguage();
-  const { questions, createQuestion, deleteQuestion, updateQuestion } =
-    useQuestions({
-      unitId: unitId,
-      sectionId: sectionId,
-    });
+  const {
+    questions,
+    createQuestion,
+    deleteQuestion,
+    updateQuestion,
+    isLoading,
+  } = useQuestions({
+    unitId: unitId,
+    sectionId: sectionId,
+  });
 
   const [deletingQuestions, setDeletingQuestions] = useState<Set<string>>(
     new Set()
@@ -217,7 +222,11 @@ export function QuestionsBlock({ sectionId, unitId }: QuestionsBlockProps) {
       {/* Questions list */}
       <div className="rounded-lg border border-dashed p-4">
         <div className="space-y-3 w-full">
-          {questions.length > 0 ? (
+          {isLoading ? (
+            <div className="flex justify-center">
+              <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+            </div>
+          ) : questions.length > 0 ? (
             questions.map((q, index) => (
               <QuestionItem
                 key={q.id}

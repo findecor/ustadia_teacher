@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import { useLanguage } from "@/lib/LanguageProvider";
-import { Loader2 } from "lucide-react";
 import {
   Dialog,
   DialogContent,
@@ -51,6 +50,16 @@ export function UpdateQuestionDialog({
     difficulty: "beginner" as QuestionDifficulty,
   });
 
+  function isQuestionChanged(question: Question, form: UpdateQuestionData) {
+    return (
+      question.title !== form.title ||
+      question.description !== form.description ||
+      question.xp !== form.xp ||
+      (question.type ?? "fill-blank") !== form.type ||
+      (question.difficulty ?? "beginner") !== form.difficulty
+    );
+  }
+
   useEffect(() => {
     if (!question) return;
 
@@ -65,6 +74,11 @@ export function UpdateQuestionDialog({
 
   const handleUpdate = async () => {
     if (!question) return;
+
+    if (!isQuestionChanged(question, form)) {
+      onOpenChange(false);
+      return;
+    }
 
     setIsLoading(true);
     try {

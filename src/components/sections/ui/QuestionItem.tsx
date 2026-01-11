@@ -3,6 +3,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Loader2, Trash2, Edit3 } from "lucide-react";
 import { Question } from "../types";
+import { AnswersBlock } from "./AnswersBlock";
 
 interface QuestionItemProps {
   question: Question;
@@ -72,10 +73,17 @@ export function QuestionItem({
           <span className="text-xs px-2 py-0.5 rounded-full bg-muted">
             {question.difficulty}
           </span>
+          {question.type?.length > 0 && (
+            <span className="text-xs px-2 py-0.5 rounded-full bg-muted">
+              {question.type}
+            </span>
+          )}
           <span className="text-xs px-2 py-0.5 rounded-full bg-muted">
             {question.xp} XP
           </span>
         </div>
+
+        <AnswersBlock questionId={question.id} />
       </CardContent>
     </Card>
   );

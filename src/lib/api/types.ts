@@ -124,7 +124,7 @@ export interface QuestionResponse {
   title: string;
   description: string;
   xp: number;
-  type: QuestionType
+  type: QuestionType;
   difficulty: QuestionDifficulty;
   order_index: number;
 }
@@ -154,3 +154,23 @@ export type QuestionType =
   "ordering"
 
 export type QuestionDifficulty = "beginner" | "intermediate" | "advanced";
+
+export interface AnswerResponse {
+  id: string;
+  question_id: string;
+  answer_text: string;
+  is_correct: boolean;
+  order_index: number;
+}
+
+export interface CreateAnswerData {
+  answer_text: string;
+  is_correct: boolean;
+  order_index: number;
+}
+
+export interface UpdateAnswerData {
+  answer_text: string;
+  is_correct: boolean;
+  order_index: number;
+}

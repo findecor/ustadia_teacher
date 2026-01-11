@@ -42,3 +42,11 @@ export interface Question {
   type: QuestionType;
   orderIndex: number;
 }
+
+export interface Answer {
+  id: string;
+  questionId: string;
+  answerText: string;
+  isCorrect: boolean;
+  orderIndex: number;
+}

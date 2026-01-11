@@ -6,7 +6,6 @@ import { useUploadFile } from "../hooks/useFile";
 import { useSectionResources } from "../hooks/useSectionResources";
 import {
   ArrowLeft,
-  Link,
   Upload,
   Trash2,
   BookOpen,
@@ -30,8 +29,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { RichTextEditor } from "@/components/ui/rich-text-editor";
 import { QuestionsBlock } from "./QuestionsBlock";
-import { CreateSectionData } from "@/lib/api/types";
-import { SectionType } from "../types";
+import { CreateSectionData, UpdateQuestionData } from "@/lib/api/types";
+import { Section, SectionType } from "../types";
 import { cn } from "@/lib/utils";
 
 const sectionContentLabelMap: Record<SectionType, string> = {
@@ -99,8 +98,30 @@ export function SectionDetail() {
   const [deletingResource, setDeletingResource] = useState<string | null>(null);
   const [isEditing, setIsEditing] = useState(false);
 
+  function isSectionChanged(section: Section, form: CreateSectionData) {
+    return (
+      section.title.trim() !== form.title.trim() ||
+      normalizeContent(section.content) !==
+        normalizeContent(form.content) ||
+      (section.audioFileId ?? null) !== (form.audio_file_id ?? null)
+    );
+  }
+
+  function normalizeContent(value?: string | null) {
+    if (!value) return null;
+
+    const trimmed = value.trim();
+
+    return trimmed === "<p></p>" ? null : trimmed;
+  }
+
   const handleUpdateSection = async () => {
     if (!section) return;
+
+    if (!isSectionChanged(section, form)) {
+      return;
+    }
+
     setIsEditing(true);
     try {
       // let sectionData: CreateSectionData = {
@@ -253,7 +274,11 @@ export function SectionDetail() {
               {t("common.back")}
             </Button>
             <Button
-              disabled={!form.title.trim() || isEditing}
+              disabled={
+                !form.title.trim() ||
+                isEditing ||
+                !isSectionChanged(section, form)
+              }
               onClick={handleUpdateSection}
             >
               {isEditing ? t("common.editing") : t("common.saveChanges")}
