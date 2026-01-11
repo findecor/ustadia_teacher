@@ -22,6 +22,7 @@ import {
 
 import { toast } from "@/components/ui/sonner";
 import { UploadResourceDialog } from "./UploadResourceDialog";
+import { DeleteSectionDialog } from "./DeleteSectionDialog";
 import { Card, CardContent } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
@@ -29,7 +30,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { RichTextEditor } from "@/components/ui/rich-text-editor";
 import { QuestionsBlock } from "./QuestionsBlock";
-import { CreateSectionData, UpdateQuestionData } from "@/lib/api/types";
+import { CreateSectionData } from "@/lib/api/types";
 import { Section, SectionType } from "../types";
 import { cn } from "@/lib/utils";
 
@@ -97,12 +98,13 @@ export function SectionDetail() {
   const [uploadDialogOpen, setUploadDialogOpen] = useState(false);
   const [deletingResource, setDeletingResource] = useState<string | null>(null);
   const [isEditing, setIsEditing] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
 
   function isSectionChanged(section: Section, form: CreateSectionData) {
     return (
       section.title.trim() !== form.title.trim() ||
-      normalizeContent(section.content) !==
-        normalizeContent(form.content) ||
+      normalizeContent(section.content) !== normalizeContent(form.content) ||
       (section.audioFileId ?? null) !== (form.audio_file_id ?? null)
     );
   }
@@ -163,6 +165,21 @@ export function SectionDetail() {
     }
   };
 
+  const handleDeleteSection = async () => {
+    setIsDeleting(true);
+
+    try {
+      await deleteSection(section.id);
+
+      toast.error(t("section.deleted"));
+
+      navigate(`/lessons`);
+    } catch (error) {
+      toast.error(t("section.deleteError"));
+      console.log(error);
+    }
+  };
+
   const handleUploadSectionResource = async (file: File) => {
     try {
       const res = await uploadFile(file);
@@ -204,29 +221,40 @@ export function SectionDetail() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex items-center gap-3">
-        <Button variant="ghost" size="icon" onClick={() => navigate(-1)}>
-          <ArrowLeft className="h-5 w-5" />
-        </Button>
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex items-center gap-3">
+          <Button variant="ghost" size="icon" onClick={() => navigate(-1)}>
+            <ArrowLeft className="h-5 w-5" />
+          </Button>
 
-        <div>
-          <h1 className="text-xl font-semibold">{t("section.edit")}</h1>
-          <p className="text-sm text-muted-foreground">
-            {t("section.configureDescription")}
-          </p>
+          <div>
+            <h1 className="text-xl font-semibold">{t("section.edit")}</h1>
+            <p className="text-sm text-muted-foreground">
+              {t("section.configureDescription")}
+            </p>
 
-          {section && (
-            <div
-              className={cn(
-                "flex w-min mt-2 items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium border",
-                sectionTypeConfig[section?.type].color
-              )}
-            >
-              {sectionTypeConfig[section?.type].icon}
-              <span>{sectionTypeConfig[section?.type].label}</span>
-            </div>
-          )}
+            {section && (
+              <div
+                className={cn(
+                  "flex w-min mt-2 items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium border",
+                  sectionTypeConfig[section?.type].color
+                )}
+              >
+                {sectionTypeConfig[section?.type].icon}
+                <span>{sectionTypeConfig[section?.type].label}</span>
+              </div>
+            )}
+          </div>
         </div>
+
+        <Button
+          variant="destructive"
+          className="cursor-pointer"
+          onClick={() => setDeleteDialogOpen(true)}
+        >
+          <Trash2 className="h-4 w-4" />
+          {t("common.delete") || "Delete"}
+        </Button>
       </div>
 
       {/* Tabs */}
@@ -387,6 +415,13 @@ export function SectionDetail() {
         open={uploadDialogOpen}
         onOpenChange={setUploadDialogOpen}
         onUpload={handleUploadSectionResource}
+      />
+
+      <DeleteSectionDialog
+        open={deleteDialogOpen}
+        onOpenChange={setDeleteDialogOpen}
+        isDeleting={isDeleting}
+        onDelete={() => handleDeleteSection()}
       />
     </div>
   );

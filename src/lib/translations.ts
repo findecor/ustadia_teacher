@@ -312,6 +312,10 @@ export const translations: Record<Language, Record<string, string>> = {
     "section.questions": "Questions",
     "section.enterSectionTitle": "Enter section title",
     "section.startTyping": "Start typing...",
+    "section.delete": "Delete section",
+    "section.dialog.deleteDescription":
+      "Are you sure you want to delete this section? All questions and answers inside this section will be removed. This action cannot be undone.",
+
 
     "section.attachedResources": "Attached Resources",
     "section.noResources": "No resources attached yet.",
@@ -657,6 +661,9 @@ export const translations: Record<Language, Record<string, string>> = {
     "section.questions": "Вопросы",
     "section.enterSectionTitle": "Введите название секции",
     "section.startTyping": "Начните ввод...",
+    "section.delete": "Удалить секцию",
+    "section.dialog.deleteDescription":
+      "Вы уверены, что хотите удалить эту секцию? Все вопросы и ответы внутри этой секции будут удалены. Это действие нельзя отменить.",
 
     "section.attachedResources": "Прикреплённые ресурсы",
     "section.noResources": "Ресурсы пока не добавлены.",
@@ -1004,7 +1011,9 @@ export const translations: Record<Language, Record<string, string>> = {
     "section.questions": "Savollar",
     "section.enterSectionTitle": "Qism sarlavhasini kiriting",
     "section.startTyping": "Yozishni boshlang...",
-
+    "section.delete": "Qismni o‘chirish",
+    "section.dialog.deleteDescription":
+      "Ushbu qismni o‘chirmoqchimisiz? Ushbu qism ichidagi barcha savollar va javoblar o‘chirib yuboriladi. Bu amalni ortga qaytarib bo‘lmaydi.",
 
     "section.attachedResources": "Biriktirilgan resurslar",
     "section.noResources": "Hozircha hech qanday resurs qo‘shilmagan.",

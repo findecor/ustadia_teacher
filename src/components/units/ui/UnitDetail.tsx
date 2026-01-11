@@ -70,7 +70,11 @@ export function UnitDetail() {
   const { t } = useLanguage();
   const { id: lessonId, unitId } = useParams<{ id: string; unitId: string }>();
   const { unit, isLoading, updateUnit, deleteUnit } = useUnit(unitId);
-  const { isLoading: issectionsLoading, sections, deleteSection } = useSections(unitId);
+  const {
+    isLoading: issectionsLoading,
+    sections,
+    deleteSection,
+  } = useSections(unitId);
   const [isCreateOpen, setIsCreateOpen] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
@@ -142,9 +146,9 @@ export function UnitDetail() {
     try {
       await deleteUnit();
 
-      navigate(`/lessons/${lessonId}`);
-
       toast.success(t("unit.deleted") || "Unit deleted");
+
+      navigate(`/lessons/${lessonId}`);
     } catch (error) {
       toast.error(t("unit.deleteError") || "Failed to delete unit");
       console.error(error);
