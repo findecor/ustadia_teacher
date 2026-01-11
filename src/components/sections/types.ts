@@ -1,3 +1,5 @@
+import { QuestionType, QuestionDifficulty } from "@/lib/api/types";
+
 export interface Section {
   id: string;
   unitId: string;
@@ -22,7 +24,6 @@ export type SectionType =
   | "grammar"
   | "writing";
 
-
 export interface SectionResource {
   id: string;
   mimetype: string;
@@ -30,4 +31,14 @@ export interface SectionResource {
   path: string;
   url: string;
   created_at: string;
+}
+
+export interface Question {
+  id: string;
+  title: string;
+  description: string;
+  xp: number;
+  difficulty: QuestionDifficulty;
+  type: QuestionType;
+  orderIndex: number;
 }

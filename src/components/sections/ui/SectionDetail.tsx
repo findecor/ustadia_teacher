@@ -29,6 +29,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { RichTextEditor } from "@/components/ui/rich-text-editor";
+import { QuestionsBlock } from "./QuestionsBlock";
 import { CreateSectionData } from "@/lib/api/types";
 import { SectionType } from "../types";
 import { cn } from "@/lib/utils";
@@ -89,8 +90,11 @@ export function SectionDetail() {
   } = useSectionResources(sectionId);
   const { uploadFile } = useUploadFile();
 
-  const [title, setTitle] = useState("");
-  const [content, setContent] = useState("");
+  const [form, setForm] = useState<CreateSectionData>({
+    title: "",
+    type: "listening",
+    order_index: 0,
+  });
   const [uploadDialogOpen, setUploadDialogOpen] = useState(false);
   const [deletingResource, setDeletingResource] = useState<string | null>(null);
   const [isEditing, setIsEditing] = useState(false);
@@ -99,11 +103,11 @@ export function SectionDetail() {
     if (!section) return;
     setIsEditing(true);
     try {
-      let sectionData: CreateSectionData = {
-        title: title.trim(),
-        type: section.type,
-        order_index: section.orderIndex,
-      };
+      // let sectionData: CreateSectionData = {
+      //   title: title.trim(),
+      //   type: section.type,
+      //   order_index: section.orderIndex,
+      // };
 
       switch (section.type) {
         // case "listening": {
@@ -120,15 +124,15 @@ export function SectionDetail() {
         // }
 
         default: {
-          sectionData = {
-            ...sectionData,
-            content: content,
-          };
+          // sectionData = {
+          //   ...sectionData,
+          //   content: content,
+          // };
           break;
         }
       }
 
-      await updateSection(sectionData);
+      await updateSection(form);
       toast.success(t("unit.updated"));
     } catch (error) {
       toast.success(t("unit.updateError"));
@@ -166,8 +170,13 @@ export function SectionDetail() {
   useEffect(() => {
     if (!section) return;
 
-    setTitle(section.title ?? "");
-    setContent(section.content ?? "");
+    setForm({
+      ...form,
+      title: section.title ?? "",
+      content: section.content ?? "",
+      type: section.type,
+      order_index: section.orderIndex,
+    });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [section?.id, section?.content]);
 
@@ -215,9 +224,9 @@ export function SectionDetail() {
             <Input
               id="title"
               placeholder={t("section.enterSectionTitle")}
-              value={title}
+              value={form.title}
               disabled={isLoading}
-              onChange={(e) => setTitle(e.target.value)}
+              onChange={(e) => setForm({ ...form, title: e.target.value })}
             />
           </div>
 
@@ -225,11 +234,11 @@ export function SectionDetail() {
             <Label htmlFor="content">
               {t(sectionContentLabelMap[section?.type])}
             </Label>
-            {section?.content !== undefined ? (
+            {form?.content !== undefined ? (
               <RichTextEditor
                 placeholder={t("section.startTyping")}
-                content={content}
-                onChange={setContent}
+                content={form.content}
+                onChange={(e) => setForm({ ...form, content: e })}
                 minHeight="120px"
                 className="text-sm"
               />
@@ -238,19 +247,20 @@ export function SectionDetail() {
             )}
           </div>
 
-          <div className="h-32 rounded-lg border border-dashed flex items-center justify-center text-sm text-muted-foreground">
-            Section content goes here
-          </div>
-
           {/* Footer actions */}
           <div className="flex justify-end gap-2">
             <Button variant="outline" onClick={() => navigate(-1)}>
-              {t("common.cancel")}
+              {t("common.back")}
             </Button>
-            <Button disabled={isEditing} onClick={handleUpdateSection}>
+            <Button
+              disabled={!form.title.trim() || isEditing}
+              onClick={handleUpdateSection}
+            >
               {isEditing ? t("common.editing") : t("common.saveChanges")}
             </Button>
           </div>
+
+          <QuestionsBlock sectionId={sectionId!} unitId={unitId!} />
         </TabsContent>
 
         {/* Resources tab */}

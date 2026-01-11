@@ -132,6 +132,7 @@ export const translations: Record<Language, Record<string, string>> = {
     "common.back": "Back",
     "common.cancel": "Cancel",
     "common.save": "Save",
+    "common.saving": "Saving...",
     "common.saveChanges": "Save Changes",
     "common.edit": "Edit",
     "common.editing": "Editing...",
@@ -163,6 +164,11 @@ export const translations: Record<Language, Record<string, string>> = {
     "common.uploadFile": "Upload file",
     "common.dragDropHere": "Drag & drop file here",
     "common.orClickToSelect": "or click to select",
+    "common.title": "Title",
+    "common.description": "Description",
+    "common.type": "Type",
+    "common.optionalDescription": "Optional description",
+    "common.difficulty": "Difficulty",
 
     // Student Levels
     "level.beginner": "Beginner",
@@ -314,6 +320,22 @@ export const translations: Record<Language, Record<string, string>> = {
     "resource.deleted": "Resource successfully deleted.",
     "resource.deleteError": "Failed to delete resource.",
 
+    "question": "Question",
+    "question.title": "Questions",
+    "question.add": "Add question",
+    "question.empty": "No questions yet",
+    "question.created": "Question added successfully.",
+    "question.createError": "Failed to add question.",
+    "question.deleted": "Question deleted successfully.",
+    "question.deleteError": "Failed to delete question.",
+    "question.updated": "Question updated successfully.",
+    "question.updateError": "Failed to update question.",
+    "question.enterTitle": "Enter question title",
+    "question.enterDescription": "Enter question description",
+
+    "difficulty.beginner": "Beginner",
+    "difficulty.intermediate": "Intermediate",
+    "difficulty.advanced": "Advanced",
   },
 
   ru: {
@@ -447,6 +469,7 @@ export const translations: Record<Language, Record<string, string>> = {
     "common.back": "Назад",
     "common.cancel": "Отмена",
     "common.save": "Сохранить",
+    "common.saving": "Сохранение...",
     "common.saveChanges": "Сохранить изменения",
     "common.edit": "Редактировать",
     "common.editing": "Обновление...",
@@ -478,6 +501,11 @@ export const translations: Record<Language, Record<string, string>> = {
     "common.uploadFile": "Загрузить файл",
     "common.dragDropHere": "Перетащите файл сюда",
     "common.orClickToSelect": "или нажмите, чтобы выбрать",
+    "common.title": "Название",
+    "common.description": "Описание",
+    "common.type": "Тип",
+    "common.optionalDescription": "Необязательное описание",
+    "common.difficulty": "Сложность",
 
     // Student Levels
     "level.beginner": "Новичок",
@@ -629,6 +657,22 @@ export const translations: Record<Language, Record<string, string>> = {
     "resource.deleted": "Ресурс успешно удалён.",
     "resource.deleteError": "Ошибка при удалении ресурса.",
 
+    "question": "Вопрос",
+    "question.title": "Вопросы",
+    "question.add": "Добавить вопрос",
+    "question.empty": "Вопросов пока нет.",
+    "question.created": "Вопрос успешно добавлен.",
+    "question.createError": "Ошибка при добавлении вопроса.",
+    "question.deleted": "Вопрос успешно удалён.",
+    "question.deleteError": "Ошибка при удалении вопроса.",
+    "question.updated": "Вопрос успешно обновлён.",
+    "question.updateError": "Ошибка при обновлении вопроса.",
+    "question.enterTitle": "Введите заголовок вопроса",
+    "question.enterDescription": "Введите описание вопроса",
+
+    "difficulty.beginner": "Начальный",
+    "difficulty.intermediate": "Средний",
+    "difficulty.advanced": "Продвинутый",
   },
 
   uz: {
@@ -762,6 +806,7 @@ export const translations: Record<Language, Record<string, string>> = {
     "common.back": "Orqaga",
     "common.cancel": "Bekor qilish",
     "common.save": "Saqlash",
+    "common.saving": "Saqlanmoqda...",
     "common.saveChanges": "O‘zgarishlarni saqlash",
     "common.edit": "Tahrirlash",
     "common.editing": "Tahrirlanmoqda...",
@@ -793,7 +838,11 @@ export const translations: Record<Language, Record<string, string>> = {
     "common.uploadFile": "Fayl yuklash",
     "common.dragDropHere": "Faylni bu yerga tortib keltiring",
     "common.orClickToSelect": "yoki tanlash uchun bosing",
-
+    "common.title": "Sarlavha",
+    "common.description": "Tavsif",
+    "common.type": "Turi",
+    "common.optionalDescription": "Ixtiyoriy tavsif",
+    "common.difficulty": "Qiyinchilik",
 
     // Student Levels
     "level.beginner": "Boshlang'ich",
@@ -946,6 +995,23 @@ export const translations: Record<Language, Record<string, string>> = {
     "resource.createError": "Resursni qo‘shishda xatolik yuz berdi.",
     "resource.deleted": "Resurs muvaffaqiyatli o‘chirildi.",
     "resource.deleteError": "Resursni o‘chirishda xatolik yuz berdi.",
+
+    "question": "Savol",
+    "question.title": "Savollar",
+    "question.add": "Savol qo‘shish",
+    "question.empty": "Hozircha savollar yo‘q.",
+    "question.created": "Savol muvaffaqiyatli qo‘shildi.",
+    "question.createError": "Savolni qo‘shishda xatolik yuz berdi.",
+    "question.deleted": "Savol muvaffaqiyatli o‘chirildi.",
+    "question.deleteError": "Savolni o‘chirishda xatolik yuz berdi.",
+    "question.updated": "Savol muvaffaqiyatli yangilandi.",
+    "question.updateError": "Savolni yangilashda xatolik yuz berdi.",
+    "question.enterTitle": "Savol sarlavhasini kiriting",
+    "question.enterDescription": "Savol tavsifini kiriting",
+
+    "difficulty.beginner": "Boshlang‘ich",
+    "difficulty.intermediate": "O‘rta",
+    "difficulty.advanced": "Yuqori",
   },
 };
 

@@ -124,6 +124,8 @@ export interface QuestionResponse {
   title: string;
   description: string;
   xp: number;
+  type: QuestionType
+  difficulty: QuestionDifficulty;
   order_index: number;
 }
 
@@ -131,10 +133,24 @@ export interface CreateQuestionData {
   title: string;
   description: string;
   xp: number;
+  type: QuestionType;
+  difficulty: QuestionDifficulty;
 }
 
 export interface UpdateQuestionData {
   title: string;
   description: string;
   xp: number;
+  type: QuestionType;
+  difficulty: QuestionDifficulty;
 }
+
+export type QuestionType =
+  "multiple-choice" |
+  "true-false" |
+  "fill-blank" |
+  "short-answer" |
+  "matching" |
+  "ordering"
+
+export type QuestionDifficulty = "beginner" | "intermediate" | "advanced";
