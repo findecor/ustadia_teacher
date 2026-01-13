@@ -128,7 +128,7 @@ export function LessonCard({
             <div className="flex items-center gap-1.5">
               <Layers className="h-4 w-4" />
               <span>
-                {lesson.totalUnits}{" "}
+                {lesson.totalUnits ?? 0}{" "}
                 {lesson.totalUnits === 1
                   ? t("unit.title.one")
                   : t("unit.title.many")}
@@ -137,7 +137,7 @@ export function LessonCard({
             <div className="flex items-center gap-1.5">
               <BookOpen className="h-4 w-4" />
               <span>
-                {lesson.totalSections}{" "}
+                {lesson.totalSections ?? 0}{" "}
                 {lesson.totalSections === 1
                   ? t("section.title.one")
                   : t("section.title.many")}

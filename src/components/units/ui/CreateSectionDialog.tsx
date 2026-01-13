@@ -22,8 +22,7 @@ import {
   PenTool,
   Upload,
 } from "lucide-react";
-import type { SectionType } from "../types";
-import { CreateSectionData } from "@/lib/api/types";
+import { CreateSectionData, SectionType } from "@/lib/api/types";
 import { cn } from "@/lib/utils";
 import { toast } from "@/components/ui/sonner";
 
@@ -138,7 +137,7 @@ export function CreateSectionDialog({
     try {
       const res = await createSection(sectionData);
 
-      navigate(`/units/${unitId}/sections/${res.id}`)
+      navigate(`/units/${unitId}/sections/${res.id}`);
     } catch (error) {
       toast.success(t("section.createError"));
       console.log(error);

@@ -1,3 +1,5 @@
+import { SectionType } from "@/lib/api/types";
+
 export interface Unit {
   id: string;
   title: string;
@@ -28,10 +30,3 @@ export interface Section {
   // readingData?: ReadingSectionData;
   // grammarData?: GrammarSectionData;
 }
-
-export type SectionType =
-  | "reading"
-  | "listening"
-  | "speaking"
-  | "grammar"
-  | "writing";

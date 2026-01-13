@@ -8,12 +8,12 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { Class } from "@/pages/Students";
+import { useLanguage } from "@/lib/LanguageProvider";
 
 interface DeleteClassDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  classToDelete: Class | null;
+  isDeleting: boolean;
   studentCount: number;
   onConfirm: () => void;
 }
@@ -21,32 +21,42 @@ interface DeleteClassDialogProps {
 export function DeleteClassDialog({
   open,
   onOpenChange,
-  classToDelete,
+  isDeleting,
   studentCount,
   onConfirm,
 }: DeleteClassDialogProps) {
+  const { t } = useLanguage();
+
   return (
     <AlertDialog open={open} onOpenChange={onOpenChange}>
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>Delete Class</AlertDialogTitle>
+          <AlertDialogTitle>{t("class.deleteTitle")}</AlertDialogTitle>
           <AlertDialogDescription>
-            Are you sure you want to delete "{classToDelete?.name}"?
+            {t("class.dialog.deleteDescription")}
+
             {studentCount > 0 && (
               <span className="block mt-2 text-destructive font-medium">
-                This class has {studentCount} student{studentCount > 1 ? "s" : ""}.
-                You'll need to reassign them to another class.
+                {t("class.dialog.deleteWarning")}
               </span>
             )}
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel>Cancel</AlertDialogCancel>
+          <AlertDialogCancel disabled={isDeleting}>
+            {t("common.cancel")}
+          </AlertDialogCancel>
           <AlertDialogAction
-            onClick={onConfirm}
+            onClick={(e) => {
+              e.preventDefault();
+              onConfirm();
+            }}
+            disabled={isDeleting}
             className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
           >
-            Delete Class
+            {isDeleting
+              ? t("common.deleting") || "Deleting..."
+              : t("common.delete") || "Delete"}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>

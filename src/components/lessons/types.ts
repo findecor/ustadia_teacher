@@ -1,3 +1,4 @@
+import { SectionType } from "@/lib/api/types";
 
 export interface Lesson {
   id: string;
@@ -27,8 +28,8 @@ export interface Unit {
 
 export interface Section {
   id: string;
-  type: "reading" | "listening" | "speaking" | "grammar" | "writing";
+  type: SectionType;
   title: string;
-  content: string; 
+  content: string;
   orderIndex: number;
 }

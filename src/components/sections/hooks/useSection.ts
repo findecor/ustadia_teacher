@@ -1,5 +1,5 @@
 import { useEffect, useState, useCallback } from "react";
-import { sectionsApi } from "@/lib/api/sections";
+import { sectionsApi } from "@/lib/api/index";
 import { CreateSectionData, SectionResponse } from "@/lib/api/types";
 import { Section } from "../types";
 

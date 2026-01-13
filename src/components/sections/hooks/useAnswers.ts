@@ -1,5 +1,5 @@
 import { useEffect, useState, useCallback } from "react";
-import { answersApi } from "@/lib/api/answers";
+import { answersApi } from "@/lib/api/index";
 import {
   CreateAnswerData,
   UpdateAnswerData,

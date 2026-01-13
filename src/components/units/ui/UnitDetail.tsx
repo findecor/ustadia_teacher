@@ -32,7 +32,7 @@ import { cn } from "@/lib/utils";
 import { toast } from "@/components/ui/sonner";
 import { DeleteUnitDialog } from "./DeleteUnitDialog";
 import { EditUnitDialog } from "./EditUnitDialog";
-import { SectionType } from "../types";
+import { SectionType } from "@/lib/api/types";
 
 const sectionTypeConfig: Record<
   SectionType,

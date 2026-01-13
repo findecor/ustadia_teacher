@@ -174,3 +174,135 @@ export interface UpdateAnswerData {
   is_correct: boolean;
   order_index: number;
 }
+
+// CLASSES
+
+export interface ClassResponse {
+  id: string;
+  name: string;
+  level: string;
+  createdAt: string;
+  studentCount?: number;
+  color: string;
+  description: string;
+  students?: StudentResponse[];
+  teacher: TeacherResponse;
+}
+
+export interface StudentResponse {
+  id: string;
+  firstName: string;
+  lastName: string;
+  email: string;
+  level: StudentLevel;
+  isActive: boolean;
+  profilePicture: string | null;
+}
+
+export interface TeacherResponse {
+  id: string;
+  firstName: string;
+  lastName: string;
+  email: string;
+  roles: string[];
+  language: string;
+  created_at: string;
+  xp: string;
+  profilePicture?: ProfilePictureResponse;
+}
+
+export interface ProfilePictureResponse {
+  id: string;
+  filename: string;
+  path: string;
+  mimetype: string;
+  url: string;
+  created_at: string;
+}
+
+export interface ClassesListResponse {
+  data: ClassResponse[];
+  limit: number;
+  page: number;
+  total: number;
+  totalPages: number;
+}
+
+export interface CreateClassData {
+  name: string;
+  description: string;
+  color: string;
+}
+
+export interface CreateClassResponse {
+  name: string;
+  description: string;
+  teacher_id: string;
+  color: string;
+  id: string;
+  created_at: string;
+}
+
+export interface UpdateClassData {
+  name: string;
+  description: string;
+  color: string;
+}
+
+export interface UpdateStudentClassData {
+  level?: string;
+  class_id?: string;
+  isActive?: boolean;
+}
+
+export interface InviteStudentData {
+  studentPhoneNumber?: string,
+  studentEmail?: string;
+  message: string;
+  class_id: string;
+  level: string;
+}
+
+export type StudentLevel = "beginner" | "intermediate" | "advanced";
+
+// TEACHER STUDENTS
+
+type InviteByEmail = {
+  studentEmail: string;
+  studentPhoneNumber?: never;
+};
+
+type InviteByPhone = {
+  studentPhoneNumber: string;
+  studentEmail?: never;
+};
+
+export type SendInvitationData = (InviteByEmail | InviteByPhone) & {
+  message?: string;
+  class_id: string;
+  level: string;
+};
+
+export interface SendInvitationResponse {
+  id: string;
+  status: string;
+}
+
+export interface TeacherStudentResponse {
+  id: string;
+  // ...
+}
+
+export interface TeacherStudentsListResponse {
+  items: TeacherStudentResponse[];
+  page: number;
+  limit: number;
+  total: number;
+}
+
+export interface SentInvitationsListResponse {
+  items: SendInvitationResponse[];
+  page: number;
+  limit: number;
+  total: number;
+}

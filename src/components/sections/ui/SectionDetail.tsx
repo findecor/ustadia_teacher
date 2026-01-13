@@ -30,8 +30,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { RichTextEditor } from "@/components/ui/rich-text-editor";
 import { QuestionsBlock } from "./QuestionsBlock";
-import { CreateSectionData } from "@/lib/api/types";
-import { Section, SectionType } from "../types";
+import { CreateSectionData,SectionType } from "@/lib/api/types";
+import { Section } from "../types";
 import { cn } from "@/lib/utils";
 
 const sectionContentLabelMap: Record<SectionType, string> = {

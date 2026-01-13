@@ -1,4 +1,4 @@
-import { QuestionType, QuestionDifficulty } from "@/lib/api/types";
+import { QuestionType, QuestionDifficulty, SectionType } from "@/lib/api/types";
 
 export interface Section {
   id: string;
@@ -16,13 +16,6 @@ export interface Section {
   // readingData?: ReadingSectionData;
   // grammarData?: GrammarSectionData;
 }
-
-export type SectionType =
-  | "reading"
-  | "listening"
-  | "speaking"
-  | "grammar"
-  | "writing";
 
 export interface SectionResource {
   id: string;
