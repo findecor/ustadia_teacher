@@ -2,9 +2,10 @@ import { useState, useMemo } from "react";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { useLanguage } from "@/lib/LanguageProvider";
 
-import { DeleteClassDialog } from "../DeleteClassDialog";
-import { ClassManagementDialog } from "../ClassManagementDialog";
-import { InviteStudentDialog } from "../InviteStudentDialog";
+import { DeleteClassDialog } from "../ui/DeleteClassDialog";
+import { DeleteStudentDialog } from "../ui/DeleteStudentDialog";
+import { ClassManagementDialog } from "../ui/ClassManagementDialog";
+import { InviteStudentDialog } from "../ui/InviteStudentDialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -80,13 +81,20 @@ export function StudentsContainer() {
     updateClass,
     createClass,
     updateStudentClass,
+    removeStudentLocal,
   } = useClasses();
 
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+  const [deleteStudentDialogOpen, setDeleteStudentDialogOpen] = useState(false);
   const [classManagementOpen, setClassManagementOpen] = useState(false);
   const [inviteDialogOpen, setInviteDialogOpen] = useState(false);
   const [classToDelete, setClassToDelete] = useState<Class | null>(null);
   const [classToEdit, setClassToEdit] = useState<Class | null>(null);
+  const [studentToDelete, setStudentToDelete] =
+    useState<StudentResponse | null>(null);
+  const [studentToDeleteClass, setStudentToDeleteClass] = useState<
+    string | null
+  >("");
   const [isDeleting, setIsDeleting] = useState(false);
   const [changingStudents, setChangingStudents] = useState<Set<string>>(
     () => new Set()
@@ -519,19 +527,26 @@ export function StudentsContainer() {
                                 key={student.id}
                                 className="hover:bg-muted/30 transition-colors"
                                 style={{ animationDelay: `${index * 50}ms` }}
-                                onClick={() => null}
                               >
                                 <TableCell>
                                   <div className="flex items-center gap-3">
                                     <Avatar className="h-10 w-10">
                                       <AvatarImage
-                                        src={FILE_BASE + student.profilePicture}
+                                        src={
+                                          student.profilePicture
+                                            ? FILE_BASE + student.profilePicture
+                                            : undefined
+                                        }
+                                        alt={student.firstName}
                                       />
                                       <AvatarFallback className="bg-primary/10 text-primary font-medium">
-                                        {student.firstName
-                                          .split(" ")
+                                        {(student.firstName || "")
+                                          .trim()
+                                          .split(/\s+/)
+                                          .filter(Boolean)
                                           .map((n) => n[0])
-                                          .join("")}
+                                          .join("")
+                                          .toUpperCase()}
                                       </AvatarFallback>
                                     </Avatar>
                                     <div className="min-w-0">
@@ -637,6 +652,7 @@ export function StudentsContainer() {
                                     </DropdownMenuTrigger>
                                     <DropdownMenuContent align="end">
                                       <DropdownMenuItem
+                                        className="cursor-pointer"
                                         onClick={(e) => {
                                           e.stopPropagation();
                                         }}
@@ -644,8 +660,14 @@ export function StudentsContainer() {
                                         {t("students.viewProfile")}
                                       </DropdownMenuItem>
                                       <DropdownMenuItem
-                                        className="text-destructive"
-                                        onClick={(e) => e.stopPropagation()}
+                                        className="cursor-pointer text-destructive"
+                                        onClick={(e) => {
+                                          e.stopPropagation();
+
+                                          setStudentToDelete(student);
+                                          setStudentToDeleteClass(cls.id);
+                                          setDeleteStudentDialogOpen(true);
+                                        }}
                                       >
                                         {t("students.remove")}
                                       </DropdownMenuItem>
@@ -693,6 +715,23 @@ export function StudentsContainer() {
         open={inviteDialogOpen}
         onOpenChange={setInviteDialogOpen}
         classes={classes}
+      />
+
+      <DeleteStudentDialog
+        open={deleteStudentDialogOpen}
+        onOpenChange={(e) => {
+          if (!e) {
+            setStudentToDelete(null);
+            setStudentToDeleteClass(null);
+          }
+          setDeleteStudentDialogOpen(e);
+        }}
+        student={studentToDelete}
+        onConfirm={() => {
+          removeStudentLocal(studentToDeleteClass, studentToDelete.id);
+          setStudentToDelete(null);
+          setStudentToDeleteClass(null);
+        }}
       />
     </DashboardLayout>
   );

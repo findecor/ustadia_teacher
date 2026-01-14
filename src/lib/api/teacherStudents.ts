@@ -35,6 +35,17 @@ export const teacherStudentsApi = {
       }
     ),
 
+  // Remove student from the class
+  deleteStudent: (
+    studentId: string,
+  ): Promise<void> =>
+    apiFetch<void>(
+      `${BASE}/students/${studentId}`,{
+        method: "DELETE",
+      }
+    ),
+
+
   // Get my students (pagination, filtering, search)
   getStudents: (params?: {
     page?: number;

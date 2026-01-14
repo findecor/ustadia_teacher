@@ -232,6 +232,12 @@ export const translations: Record<Language, Record<string, string>> = {
     "students.inviteTitle": "Invite a Student",
     "students.inviteDescription": "Send an invitation to a student to join your class",
     "students.noClasses": "No classes available. Please create a class first.",
+    "student.deleteTitle": "Delete student",
+    "student.dialog.deleteDescriptionWithName": "Are you sure you want to delete student \"{name}\"?",
+    "student.dialog.deleteDescription": "Are you sure you want to delete this student?",
+    "student.dialog.deleteWarning": "This action cannot be undone.",
+    "student.deleted": "Student deleted successfully.",
+    "student.deleteError": "Failed to delete student.",
 
     "lessons.title": "Teaching Lessons",
     "lessons.description": "Create and manage your teaching materials",
@@ -595,6 +601,12 @@ export const translations: Record<Language, Record<string, string>> = {
     "students.inviteTitle": "Пригласить студента",
     "students.inviteDescription": "Отправьте приглашение студенту присоединиться к вашему классу",
     "students.noClasses": "Нет доступных классов. Сначала создайте класс.",
+    "student.deleteTitle": "Удалить студента?",
+    "student.dialog.deleteDescriptionWithName": "Вы уверены, что хотите удалить студента {name}?",
+    "student.dialog.deleteDescription": "Вы уверены, что хотите удалить этого студента?",
+    "student.dialog.deleteWarning": "Это действие нельзя отменить.",
+    "student.deleted": "Студент успешно удалён.",
+    "student.deleteError": "Ошибка при удалении студента.",
 
     "lessons.title": "Уроки преподавания",
     "lessons.description": "Создавайте и управляйте своими учебными материалами",
@@ -959,6 +971,12 @@ export const translations: Record<Language, Record<string, string>> = {
     "students.inviteTitle": "Talabani taklif qilish",
     "students.inviteDescription": "Talabani o'z sinfingizga qo'shilish uchun taklif yuboring",
     "students.noClasses": "Mavjud sinflar yo'q. Avval sinf yarating.",
+    "student.deleteTitle": "Talabani ochirish",
+    "student.dialog.deleteDescriptionWithName": "\"{name}\" ismli talabani o‘chirmoqchimisiz?",
+    "student.dialog.deleteDescription": "Ushbu talabani o‘chirmoqchimisiz?",
+    "student.dialog.deleteWarning": "Bu amalni ortga qaytarib bo‘lmaydi.",
+    "student.deleted": "Talaba muvaffaqiyatli o‘chirildi.",
+    "student.deleteError": "Talabani o‘chirishda xatolik yuz berdi.",
 
     // Lessons
     "lessons.title": "O'qitish darslar",

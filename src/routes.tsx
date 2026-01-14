@@ -2,7 +2,6 @@ import { RouteObject } from "react-router-dom";
 import ProtectedRoute from "@/components/ProtectedRoute";
 
 import Index from "./pages/Index";
-import Students from "./pages/Students";
 import StudentsPage from "./pages/students/Students.page";
 import LessonsPage from "./pages/lessons/Lessons.page";
 import LessonPage from "./pages/lessons/Lesson.page";

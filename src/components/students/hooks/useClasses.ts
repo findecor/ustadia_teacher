@@ -134,6 +134,26 @@ export function useClasses() {
     });
   };
 
+  const removeStudentLocal = (classId: string, studentId: string) => {
+    if (!classId || !studentId) return;
+
+    setClasses((prev) =>
+      prev.map((cls) => {
+        if (cls.id !== classId) return cls;
+
+        const before = cls.students.length;
+        const students = cls.students.filter((s) => s.id !== studentId);
+
+        if (students.length === before) return cls;
+
+        return {
+          ...cls,
+          students,
+          studentsCount: Math.max(0, (cls.studentsCount ?? before) - 1),
+        };
+      })
+    );
+  };
 
   return {
     classes,
@@ -151,6 +171,7 @@ export function useClasses() {
     deleteClass,
     updateStudent,
     updateStudentClass,
+    removeStudentLocal,
     reload: load,
   };
 }

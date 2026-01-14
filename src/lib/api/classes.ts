@@ -21,13 +21,13 @@ export const classesApi = {
   ): Promise<ClassesListResponse> =>
     apiFetch<ClassesListResponse>(
       BASE +
-        (params
-          ? `?${new URLSearchParams(
-              Object.entries(params).filter(
-                ([, v]) => v !== undefined
-              ) as [string, string][]
-            ).toString()}`
-          : "")
+      (params
+        ? `?${new URLSearchParams(
+          Object.entries(params).filter(
+            ([, v]) => v !== undefined
+          ) as [string, string][]
+        ).toString()}`
+        : "")
     ),
 
   // Create class

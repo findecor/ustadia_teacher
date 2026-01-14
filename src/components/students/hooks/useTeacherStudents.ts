@@ -10,14 +10,19 @@ export function useInviteStudent() {
     try {
       return await teacherStudentsApi.sendInvitation(data);
     } finally {
-      setTimeout(() =>{
+      setTimeout(() => {
         setIsLoading(false);
       }, 150)
     }
   };
 
+  const removeStudent = async (studentId: string): Promise<void> => {
+    await teacherStudentsApi.deleteStudent(studentId)
+  }
+
   return {
     invite,
+    removeStudent,
     isLoading,
   };
 }

@@ -31,10 +31,9 @@ import { Textarea } from "@/components/ui/textarea";
 import { toast } from "@/components/ui/sonner";
 
 import { useLanguage } from "@/lib/LanguageProvider";
-import { StudentLevel } from "@/pages/Students";
 import { Mail } from "lucide-react";
 
-import { useInviteStudent } from "./hooks/useTeacherStudents";
+import { useInviteStudent } from "../hooks/useTeacherStudents";
 import type { SendInvitationData } from "@/lib/api/types";
 
 const hexToRgba = (hex: string, alpha = 0.1) => {
@@ -123,7 +122,7 @@ export function InviteStudentDialog({
       studentEmail: "",
       studentPhoneNumber: "",
       message: "",
-      level: StudentLevel.beginner,
+      level: "beginner",
       class_id: "",
     },
   });
@@ -181,7 +180,7 @@ export function InviteStudentDialog({
         studentEmail: "",
         studentPhoneNumber: "",
         message: "",
-        level: StudentLevel.beginner,
+        level: "beginner",
         class_id: classes[0]?.id ?? "",
       });
 
@@ -337,13 +336,13 @@ export function InviteStudentDialog({
                         </SelectTrigger>
                       </FormControl>
                       <SelectContent>
-                        <SelectItem value={StudentLevel.beginner}>
+                        <SelectItem value="beginner">
                           {t("level.beginner") || "Beginner"}
                         </SelectItem>
-                        <SelectItem value={StudentLevel.intermediate}>
+                        <SelectItem value="intermediate">
                           {t("level.intermediate") || "Intermediate"}
                         </SelectItem>
-                        <SelectItem value={StudentLevel.advanced}>
+                        <SelectItem value="advanced">
                           {t("level.advanced") || "Advanced"}
                         </SelectItem>
                       </SelectContent>

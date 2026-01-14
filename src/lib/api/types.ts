@@ -264,6 +264,11 @@ export interface InviteStudentData {
 }
 
 export type StudentLevel = "beginner" | "intermediate" | "advanced";
+export enum StudentLevelEnum {
+  beginner = 'beginner',
+  intermediate = 'intermediate',
+  advanced = 'advanced',
+}
 
 // TEACHER STUDENTS
 
