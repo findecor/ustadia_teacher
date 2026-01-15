@@ -10,7 +10,6 @@ import {
 } from "@/components/ui/alert-dialog";
 import { useLanguage } from "@/lib/LanguageProvider";
 import { useInviteStudent } from "../hooks/useTeacherStudents";
-import { useClasses } from "../hooks/useClasses";
 import { useState } from "react";
 import { toast } from "@/components/ui/sonner";
 import { StudentResponse } from "@/lib/api/types";
@@ -88,8 +87,8 @@ export function DeleteStudentDialog({
             className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
           >
             {isLoading
-              ? t("common.deleting") || "Deleting..."
-              : t("common.delete") || "Delete"}
+              ? t("common.deleting")
+              : t("common.delete")}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>

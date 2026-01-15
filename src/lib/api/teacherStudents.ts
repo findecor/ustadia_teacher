@@ -1,4 +1,5 @@
 import { apiFetch } from "../api";
+import { qs } from "./index"
 import {
   TeacherStudentsListResponse,
   TeacherStudentResponse,
@@ -8,19 +9,6 @@ import {
 } from "./types";
 
 const BASE = "/teacher";
-
-function qs(params?: Record<string, unknown>) {
-  if (!params) return "";
-  const entries = Object.entries(params).filter(
-    ([, v]) => v !== undefined && v !== null && v !== ""
-  );
-
-  if (entries.length === 0) return "";
-
-  return `?${new URLSearchParams(
-    entries.map(([k, v]) => [k, String(v)]) as [string, string][]
-  ).toString()}`;
-}
 
 export const teacherStudentsApi = {
   // Send invitation to student (email OR phone)
@@ -45,7 +33,6 @@ export const teacherStudentsApi = {
       }
     ),
 
-
   // Get my students (pagination, filtering, search)
   getStudents: (params?: {
     page?: number;
@@ -60,10 +47,10 @@ export const teacherStudentsApi = {
 
   // Get one student by id (studentId OR teacherStudentId)
   getStudentById: (
-    studentIdOrTeacherStudentId: string
+    studentId: string
   ): Promise<TeacherStudentResponse> =>
     apiFetch<TeacherStudentResponse>(
-      `${BASE}/students/${studentIdOrTeacherStudentId}`
+      `${BASE}/students/${studentId}`
     ),
 
   // Get invitations I sent (pagination)

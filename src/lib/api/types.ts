@@ -295,7 +295,34 @@ export interface SendInvitationResponse {
 
 export interface TeacherStudentResponse {
   id: string;
-  // ...
+  student_id: string;
+  teacher_id: string;
+  level: StudentLevel;
+  isActive: boolean;
+  created_at: string;
+
+  student: TeacherStudentUser;
+  class: TeacherStudentClass;
+
+  total_lessons: string;
+  completed_lessons: string;
+  lessons_percentage: string;
+}
+
+export interface TeacherStudentUser {
+  id: string;
+  email: string;
+  firstName: string;
+  lastName: string;
+  phoneNumber: string | null;
+  created_at: string;
+}
+
+export interface TeacherStudentClass {
+  id: string;
+  name: string;
+  description: string;
+  created_at: string;
 }
 
 export interface TeacherStudentsListResponse {
@@ -310,4 +337,94 @@ export interface SentInvitationsListResponse {
   page: number;
   limit: number;
   total: number;
+  totalPages: number;
+}
+
+// QUESTION BANK
+
+// types.ts (Question Bank)
+
+export type QuestionBankDifficulty = "beginner" | "intermediate" | "advanced";
+export type QuestionBankType =
+  | "fill-blank"
+  | "multiple-choice"
+  | "true-false"
+  | "short-answer"
+  | "matching"
+  | "ordering";
+
+// ===== Responses =====
+
+export interface QuestionBankListResponse {
+  questions: QuestionBankQuestionResponse[];
+  page: number;
+  total: number;
+  totalPages: number;
+}
+
+export interface QuestionBankQuestionResponse {
+  // TODO: align with backend response
+  id: string;
+  title: string;
+  description: string;
+  type: QuestionBankType;
+  difficulty: QuestionBankDifficulty;
+  xp: number;
+  tags?: string[];
+  created_at?: string;
+  updated_at?: string;
+}
+
+export interface QuestionBankStatsResponse {
+  // TODO: align with backend response
+  total: number;
+  byDifficulty?: Record<QuestionBankDifficulty, number>;
+  byType?: Record<QuestionBankType, number>;
+}
+
+export interface QuestionBankTagResponse {
+  // TODO: align with backend response
+  id?: string;
+  name: string;
+  count?: number;
+}
+
+export interface QuestionBankUsageResponse {
+  // TODO: align with backend response
+  data: Array<{
+    id: string;
+    used_at: string;
+    // e.g. section_id/unit_id/lesson_id
+    section_id?: string;
+    unit_id?: string;
+    lesson_id?: string;
+  }>;
+}
+
+// ===== Requests =====
+
+export interface CreateQuestionBankData {
+  title: string;
+  description: string;
+  type: QuestionBankType;
+  difficulty: QuestionBankDifficulty;
+  xp: number;
+  tags?: string[];
+}
+
+export interface UpdateQuestionBankData {
+  title?: string;
+  description?: string;
+  type?: QuestionBankType;
+  difficulty?: QuestionBankDifficulty;
+  xp?: number;
+  tags?: string[];
+}
+
+export interface BulkDeleteQuestionBankData {
+  ids: string[];
+}
+
+export interface BulkDuplicateQuestionBankData {
+  ids: string[];
 }

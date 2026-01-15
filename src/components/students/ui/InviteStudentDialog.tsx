@@ -188,7 +188,14 @@ export function InviteStudentDialog({
     } catch (e) {
       switch (e?.statusCode) {
         case 404:
-          toast.error(t("error.student.notFound"));
+          toast.error(t("error.student.notFound"), {
+            description: t("error.student.notFound.desc"),
+          });
+          break;
+        case 400:
+          toast.error(t("error.invitation.alreadySent"), {
+            description: t("error.invitation.alreadySent.desc"),
+          });
           break;
         default:
           toast.error(t("error.unknown"));
@@ -384,7 +391,7 @@ export function InviteStudentDialog({
                             style={{
                               backgroundColor: hexToRgba(cls.color, 0.1),
                             }}
-                            className="rounded-md dark:!bg-transparent cursor-pointer"
+                            className="rounded-md dark:!bg-transparent cursor-pointer mb-0.5 last:mb-0"
                           >
                             <span className="text-foreground">{cls.name}</span>
                           </SelectItem>

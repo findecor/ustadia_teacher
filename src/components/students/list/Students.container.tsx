@@ -1,4 +1,5 @@
 import { useState, useMemo } from "react";
+import { useNavigate } from "react-router-dom";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { useLanguage } from "@/lib/LanguageProvider";
 
@@ -39,9 +40,6 @@ import { Badge } from "@/components/ui/badge";
 import {
   Search,
   Loader2,
-  TrendingUp,
-  TrendingDown,
-  Minus,
   MoreHorizontal,
   Users,
   ChevronDown,
@@ -73,6 +71,7 @@ type StudentsFilters = {
 const FILE_BASE = import.meta.env.VITE_API_BASE ?? "http://localhost:3000";
 
 export function StudentsContainer() {
+  const navigate = useNavigate();
   const { t } = useLanguage();
   const {
     classes,
@@ -655,6 +654,8 @@ export function StudentsContainer() {
                                         className="cursor-pointer"
                                         onClick={(e) => {
                                           e.stopPropagation();
+
+                                          navigate(`/students/${student.id}`);
                                         }}
                                       >
                                         {t("students.viewProfile")}
@@ -698,7 +699,10 @@ export function StudentsContainer() {
 
       <ClassManagementDialog
         open={classManagementOpen}
-        onOpenChange={setClassManagementOpen}
+        onOpenChange={(e) => {
+          if (!e) setClassToEdit(null)
+          setClassManagementOpen(e)
+        }}
         classToEdit={classToEdit}
         onSave={handleSaveClass}
       />

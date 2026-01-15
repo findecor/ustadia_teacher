@@ -3,6 +3,7 @@ import ProtectedRoute from "@/components/ProtectedRoute";
 
 import Index from "./pages/Index";
 import StudentsPage from "./pages/students/Students.page";
+import StudentPage from "./pages/students/Student.page";
 import LessonsPage from "./pages/lessons/Lessons.page";
 import LessonPage from "./pages/lessons/Lesson.page";
 import UnitPage from "./pages/lessons/units/Unit.page";
@@ -35,6 +36,14 @@ const routes: RouteObject[] = [
     element: (
       <ProtectedRoute>
         <StudentsPage />
+      </ProtectedRoute>
+    ),
+  },
+    {
+    path: "/students/:id",
+    element: (
+      <ProtectedRoute>
+        <StudentPage />
       </ProtectedRoute>
     ),
   },
