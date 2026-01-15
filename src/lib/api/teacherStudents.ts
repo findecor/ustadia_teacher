@@ -28,9 +28,9 @@ export const teacherStudentsApi = {
     studentId: string,
   ): Promise<void> =>
     apiFetch<void>(
-      `${BASE}/students/${studentId}`,{
-        method: "DELETE",
-      }
+      `${BASE}/students/${studentId}`, {
+      method: "DELETE",
+    }
     ),
 
   // Get my students (pagination, filtering, search)
@@ -61,4 +61,11 @@ export const teacherStudentsApi = {
     apiFetch<SentInvitationsListResponse>(
       `${BASE}/invitations/sent${qs(params)}`
     ),
+
+  removeInvitation: (invitationId: string):
+    Promise<void> => apiFetch<void>(
+      `${BASE}/invitations/${invitationId}`, {
+      method: "DELETE",
+    }
+    )
 };

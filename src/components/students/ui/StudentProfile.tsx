@@ -86,51 +86,58 @@ export function StudentProfile() {
       {isLoading && (
         <Card className="bg-card">
           <CardContent className="p-6">
-            <div className="flex flex-col xl:flex-row xl:items-start gap-6">
+            <div className="w-full flex flex-col xl:flex-row xl:justify-between gap-6 xl:items-start">
+              {/* Left block skeleton (avatar + info) */}
               <div className="flex items-start gap-4">
                 <Skeleton className="h-20 w-20 rounded-full" />
 
-                <div className="space-y-3">
-                  <div className="space-y-2">
-                    <Skeleton className="h-6 w-52" />
-                    <div className="flex gap-2">
-                      <Skeleton className="h-5 w-24 rounded-full" />
-                      <Skeleton className="h-5 w-16 rounded-full" />
-                    </div>
+                <div className="space-y-2">
+                  {/* Name */}
+                  <Skeleton className="h-6 w-[220px]" />
+
+                  {/* Badges row */}
+                  <div className="flex items-center gap-2 mt-1">
+                    <Skeleton className="h-5 w-[110px] rounded-full" />
+                    <Skeleton className="h-5 w-[80px] rounded-full" />
                   </div>
 
-                  <div className="space-y-2">
+                  {/* Email row */}
+                  <div className="space-y-1 text-sm">
                     <div className="flex items-center gap-2">
                       <Skeleton className="h-4 w-4 rounded" />
-                      <Skeleton className="h-4 w-56" />
+                      <Skeleton className="h-4 w-[240px]" />
                     </div>
+
+                    {/* Joined row */}
                     <div className="flex items-center gap-2">
                       <Skeleton className="h-4 w-4 rounded" />
-                      <Skeleton className="h-4 w-44" />
+                      <Skeleton className="h-4 w-[180px]" />
+                    </div>
+
+                    {/* Class pill */}
+                    <div className="pt-1">
+                      <Skeleton className="h-5 w-[170px] rounded-full" />
                     </div>
                   </div>
                 </div>
               </div>
 
-              <div className="flex-1 grid grid-cols-3 gap-3 md:justify-end">
-                <Card className="bg-muted/30">
-                  <CardContent className="p-4 space-y-2">
-                    <Skeleton className="h-3 w-20 m-auto" />
-                    <Skeleton className="h-6 w-10 m-auto" />
-                  </CardContent>
-                </Card>
-                <Card className="bg-muted/30">
-                  <CardContent className="p-4 space-y-2">
-                    <Skeleton className="h-3 w-20 m-auto" />
-                    <Skeleton className="h-6 w-10 m-auto" />
-                  </CardContent>
-                </Card>
-                <Card className="bg-muted/30">
-                  <CardContent className="p-4 space-y-2">
-                    <Skeleton className="h-3 w-20 m-auto" />
-                    <Skeleton className="h-6 w-14 m-auto" />
-                  </CardContent>
-                </Card>
+              {/* Stats skeleton — exact same grid as content */}
+              <div className="flex-1 grid grid-cols-2 md:grid-cols-3 gap-4 xl:ml-auto max-xl:w-full">
+                <div className="text-center p-3 rounded-lg bg-muted/50">
+                  <Skeleton className="h-7 w-[90px] mx-auto" />
+                  <Skeleton className="h-3 w-[120px] mx-auto mt-2" />
+                </div>
+
+                <div className="text-center p-3 rounded-lg bg-muted/50">
+                  <Skeleton className="h-7 w-[60px] mx-auto" />
+                  <Skeleton className="h-3 w-[120px] mx-auto mt-2" />
+                </div>
+
+                <div className="text-center p-3 rounded-lg bg-muted/50">
+                  <Skeleton className="h-7 w-[60px] mx-auto" />
+                  <Skeleton className="h-3 w-[120px] mx-auto mt-2" />
+                </div>
               </div>
             </div>
           </CardContent>

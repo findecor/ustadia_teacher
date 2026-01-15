@@ -378,6 +378,20 @@ export const translations: Record<Language, Record<string, string>> = {
     "answer.createError": "Failed to add answer.",
     "answer.deleted": "Answer deleted successfully.",
     "answer.deleteError": "Failed to delete answer.",
+
+    "invitation.deleted": "Invitation deleted successfully.",
+    "invitation.deleteError": "Failed to delete invitation.",
+    "invitations.title": "Invitations",
+    "invitations.subtitle": "Manage invitations you’ve sent to students",
+    "invitations.empty": "No invitations yet",
+    "invitations.unknownStudent": "Unknown student",
+    "invitations.expired": "Expired",
+    "invitations.sentAt": "Sent",
+    "invitations.status.accepted": "Accepted",
+    "invitations.status.rejected": "Rejected",
+    "invitations.status.pending": "Pending",
+    "invitations.status.expired": "Expired",
+
   },
 
   ru: {
@@ -755,6 +769,20 @@ export const translations: Record<Language, Record<string, string>> = {
     "answer.createError": "Ошибка при добавлении ответа.",
     "answer.deleted": "Ответ успешно удалён.",
     "answer.deleteError": "Ошибка при удалении ответа.",
+
+
+    "invitation.deleted": "Приглашение успешно удалено.",
+    "invitation.deleteError": "Ошибка при удалении приглашения.",
+    "invitations.title": "Приглашения",
+    "invitations.subtitle": "Управляйте приглашениями, отправленными студентам",
+    "invitations.empty": "Приглашений пока нет",
+    "invitations.unknownStudent": "Неизвестный студент",
+    "invitations.expired": "Истекло",
+    "invitations.sentAt": "Отправлено",
+    "invitations.status.accepted": "Принято",
+    "invitations.status.rejected": "Отклонено",
+    "invitations.status.pending": "Ожидает",
+    "invitations.status.expired": "Истекло",
 
   },
 
@@ -1136,6 +1164,20 @@ export const translations: Record<Language, Record<string, string>> = {
     "answer.createError": "Javobni qo‘shishda xatolik yuz berdi.",
     "answer.deleted": "Javob muvaffaqiyatli o‘chirildi.",
     "answer.deleteError": "Javobni o‘chirishda xatolik yuz berdi.",
+
+    "invitation.deleted": "Taklifnoma muvaffaqiyatli o‘chirildi.",
+    "invitation.deleteError": "Taklifnomani o‘chirishda xatolik yuz berdi.",
+    "invitations.title": "Taklifnomalar",
+    "invitations.subtitle": "Talabalarga yuborilgan taklifnomalarni boshqaring",
+    "invitations.empty": "Hozircha taklifnomalar yo‘q",
+    "invitations.unknownStudent": "Noma’lum talaba",
+    "invitations.expired": "Muddati tugagan",
+    "invitations.sentAt": "Yuborilgan",
+    "invitations.status.accepted": "Qabul qilingan",
+    "invitations.status.rejected": "Rad etilgan",
+    "invitations.status.pending": "Kutilmoqda",
+    "invitations.status.expired": "Muddati tugagan",
+
   },
 };
 

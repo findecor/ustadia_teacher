@@ -288,9 +288,35 @@ export type SendInvitationData = (InviteByEmail | InviteByPhone) & {
   level: string;
 };
 
+export type InvitationStatus =
+  | "pending"
+  | "accepted"
+  | "rejected"
+  | "expired"
+  | string;
+
 export interface SendInvitationResponse {
   id: string;
-  status: string;
+  status: InvitationStatus;
+
+  teacher_id?: string;
+  student_id?: string;
+
+  message?: string;
+
+  created_at?: string;
+  updated_at?: string;
+
+  isExpired?: boolean;
+
+  student?: {
+    id: string;
+    firstName?: string;
+    lastName?: string;
+    phoneNumber?: string | null;
+    email?: string;
+    created_at?: string;
+  };
 }
 
 export interface TeacherStudentResponse {

@@ -47,6 +47,7 @@ import {
   Plus,
   Pencil,
   Trash2,
+  Send,
 } from "lucide-react";
 import { toast } from "@/components/ui/sonner";
 
@@ -308,6 +309,14 @@ export function StudentsContainer() {
             >
               <Plus className="h-4 w-4" />
               {t("students.addClass")}
+            </Button>
+            <Button
+              variant="outline"
+              onClick={() => navigate("/invitations")}
+              className="gap-2"
+            >
+              <Send className="h-4 w-4" />
+              {t("invitations.title")}
             </Button>
             <Button onClick={() => setInviteDialogOpen(true)}>
               <Plus className="h-4 w-4" />
@@ -700,8 +709,8 @@ export function StudentsContainer() {
       <ClassManagementDialog
         open={classManagementOpen}
         onOpenChange={(e) => {
-          if (!e) setClassToEdit(null)
-          setClassManagementOpen(e)
+          if (!e) setClassToEdit(null);
+          setClassManagementOpen(e);
         }}
         classToEdit={classToEdit}
         onSave={handleSaveClass}
