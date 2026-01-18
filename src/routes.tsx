@@ -9,11 +9,12 @@ import LessonsPage from "./pages/lessons/Lessons.page";
 import LessonPage from "./pages/lessons/Lesson.page";
 import UnitPage from "./pages/lessons/units/Unit.page";
 import SectionPage from "./pages/units/sections/Section.page";
+import QuestionsBankPage from "./pages/questionsBank/QuestionsBank";
+import QuestionsBank from "./pages/QuestionsBank";
 import Assignments from "./pages/Assignments";
 import Reports from "./pages/Reports";
 import AIResearch from "./pages/AIResearch";
 import TeacherProfile from "./pages/TeacherProfile";
-import QuestionsBank from "./pages/QuestionsBank";
 import Practice from "./pages/Practice";
 import NotFound from "./pages/NotFound";
 
@@ -124,7 +125,7 @@ const routes: RouteObject[] = [
     path: "/questions-bank",
     element: (
       <ProtectedRoute>
-        <QuestionsBank />
+        <QuestionsBankPage />
       </ProtectedRoute>
     ),
   },

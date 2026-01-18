@@ -42,7 +42,8 @@ export type SectionType =
   | "listening"
   | "speaking"
   | "grammar"
-  | "writing";
+  | "writing"
+  | "vocabulary";
 
 export interface Section {
   id: string;
@@ -371,6 +372,8 @@ export interface SentInvitationsListResponse {
 // types.ts (Question Bank)
 
 export type QuestionBankDifficulty = "beginner" | "intermediate" | "advanced";
+export type QuestionBankStatsDifficulty = "easy" | "medium" | "hard";
+
 export type QuestionBankType =
   | "fill-blank"
   | "multiple-choice"
@@ -378,6 +381,15 @@ export type QuestionBankType =
   | "short-answer"
   | "matching"
   | "ordering";
+
+export type QuestionBankSkill =
+  | "reading"
+  | "listening"
+  | "speaking"
+  | "grammar"
+  | "vocabulary";
+
+export type SkillType = "reading" | "listening" | "speaking" | "grammar" | "vocabulary";
 
 // ===== Responses =====
 
@@ -388,24 +400,85 @@ export interface QuestionBankListResponse {
   totalPages: number;
 }
 
-export interface QuestionBankQuestionResponse {
-  // TODO: align with backend response
+export interface QuestionBankOptionResponse {
   id: string;
-  title: string;
-  description: string;
-  type: QuestionBankType;
-  difficulty: QuestionBankDifficulty;
-  xp: number;
-  tags?: string[];
+  text: string;
+  isCorrect: boolean;
+  imageUrl: string | null;
+}
+
+export interface QuestionBankCreatedByProvider {
+  provider: string; // "email" и т.д.
+  identifier: string;
+  verifiedAt: string | null;
+}
+
+export interface QuestionBankCreatedByUser {
+  id: string;
+  firstName: string;
+  lastName: string;
+  email: string;
+
+  phoneNumber: string | null;
+
+  providers?: QuestionBankCreatedByProvider[];
+  roles?: string[];
+  language?: string;
+
   created_at?: string;
-  updated_at?: string;
+
+  xp?: string | number;
+  isDeleted?: boolean;
+
+  profilePicture?: string | null;
+
+  // встречается в ответе, но для UI не нужно
+  reasoningSessions?: unknown[];
+}
+
+export interface QuestionBankQuestionResponse {
+  id: string;
+
+  text: string;
+  type: QuestionBankType;
+  skill: QuestionBankSkill;
+  difficulty: QuestionBankDifficulty;
+
+  xp: number;
+  tags: string[];
+
+  audioUrl: string | null;
+  imageUrl: string | null;
+
+  explanation: string | null;
+
+  usageCount: number;
+
+  createdAt: string;
+  updatedAt: string;
+
+  createdBy?: QuestionBankCreatedByUser | null;
+  category?: QuestionBankCategoryResponse | null;
+
+  options?: QuestionBankOptionResponse[];
+}
+
+export interface QuestionBankCreateResponse {
+  question: QuestionBankQuestionResponse
+  message: string;
+  success: boolean;
 }
 
 export interface QuestionBankStatsResponse {
-  // TODO: align with backend response
   total: number;
-  byDifficulty?: Record<QuestionBankDifficulty, number>;
-  byType?: Record<QuestionBankType, number>;
+
+  bySkill: Record<QuestionBankSkill, number>;
+  byDifficulty: Record<QuestionBankStatsDifficulty, number>;
+  byType: Record<QuestionBankType, number>;
+
+  recentlyCreated: number;
+
+  mostUsed: unknown[];
 }
 
 export interface QuestionBankTagResponse {
@@ -430,8 +503,8 @@ export interface QuestionBankUsageResponse {
 // ===== Requests =====
 
 export interface CreateQuestionBankData {
-  title: string;
-  description: string;
+  text: string;
+  explanation?: string;
   type: QuestionBankType;
   difficulty: QuestionBankDifficulty;
   xp: number;
@@ -453,4 +526,42 @@ export interface BulkDeleteQuestionBankData {
 
 export interface BulkDuplicateQuestionBankData {
   ids: string[];
+}
+
+
+// QUESTION BANK CATEGORIES
+export interface CreateQuestionBankCategoryData {
+  name: string;
+  description: string;
+}
+
+export interface UpdateQuestionBankCategoryData {
+  name?: string;
+  description?: string;
+}
+
+export interface QuestionBankCategoryResponse {
+  id: string;
+  name: string;
+  description: string;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export interface QuestionBankCategoryListResponse {
+  categories: QuestionBankCategoryResponse[];
+  page: number;
+  total: number;
+  totalPages: number;
+}
+
+export interface QuestionBankCategoryCreateResponse {
+  message: string;
+  success: boolean;
+  category: QuestionBankCategoryResponse;
+}
+
+export interface QuestionBankCategoryStatsResponse {
+  categoryId: string;
+  questionsCount: number;
 }

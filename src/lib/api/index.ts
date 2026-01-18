@@ -8,6 +8,8 @@ export * from "./questions"
 export * from "./answers"
 export * from "./classes"
 export * from "./teacherStudents"
+export * from "./questionBank"
+export * from "./questionBankCategory"
 
 export function qs(params?: Record<string, unknown>) {
   if (!params) return "";

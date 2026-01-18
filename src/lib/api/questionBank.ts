@@ -9,6 +9,7 @@ import {
   UpdateQuestionBankData,
   BulkDeleteQuestionBankData,
   BulkDuplicateQuestionBankData,
+  QuestionBankCreateResponse,
 } from "./types";
 
 const BASE = "/teacher/questions_bank";
@@ -28,8 +29,8 @@ export const questionBankApi = {
     apiFetch<QuestionBankListResponse>(`${BASE}${qs(params)}`),
 
   // Create a new question
-  create: (data: CreateQuestionBankData): Promise<QuestionBankQuestionResponse> =>
-    apiFetch<QuestionBankQuestionResponse>(`${BASE}`, {
+  create: (data: CreateQuestionBankData): Promise<QuestionBankCreateResponse> =>
+    apiFetch<QuestionBankCreateResponse>(`${BASE}`, {
       method: "POST",
       body: JSON.stringify(data),
     }),
@@ -70,8 +71,8 @@ export const questionBankApi = {
     }),
 
   // Duplicate one question
-  duplicate: (id: string): Promise<QuestionBankQuestionResponse> =>
-    apiFetch<QuestionBankQuestionResponse>(`${BASE}/${id}/duplicate`, {
+  duplicate: (id: string): Promise<QuestionBankCreateResponse> =>
+    apiFetch<QuestionBankCreateResponse>(`${BASE}/${id}/duplicate`, {
       method: "POST",
     }),
 
@@ -83,8 +84,4 @@ export const questionBankApi = {
       method: "POST",
       body: JSON.stringify(data),
     }),
-
-  // Get usage history of a question
-  // getUsage: (id: string): Promise<any> =>
-  //   apiFetch<any>(`${BASE}/${id}/usage`),
 };

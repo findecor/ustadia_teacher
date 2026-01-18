@@ -76,10 +76,10 @@ export function InvitationsContainer() {
 
     try {
       await removeInvitation(id);
-      toast.success(t("invitation.deleted") ?? "Invitation deleted");
+      toast.success(t("invitation.deleted"));
     } catch (e) {
       console.log(e);
-      toast.error(t("invitation.deleteError") ?? "Failed to delete invitation");
+      toast.error(t("invitation.deleteError"));
     } finally {
       setDeletingIds((prev) => {
         const next = new Set(prev);
@@ -112,11 +112,10 @@ export function InvitationsContainer() {
 
                 <div>
                   <h1 className="text-2xl font-bold text-foreground">
-                    {t("invitations.title") ?? "Invitations"}
+                    {t("invitations.title")}
                   </h1>
                   <p className="text-muted-foreground">
-                    {t("invitations.subtitle") ??
-                      "Manage invitations you’ve sent to students"}
+                    {t("invitations.subtitle")}
                   </p>
                 </div>
               </div>
@@ -154,7 +153,7 @@ export function InvitationsContainer() {
                   <Mail className="h-6 w-6 text-muted-foreground" />
                 </div>
                 <p className="mt-3 text-sm text-muted-foreground">
-                  {t("invitations.empty") ?? "No invitations yet"}
+                  {t("invitations.empty")}
                 </p>
               </CardContent>
             </Card>
@@ -179,7 +178,7 @@ export function InvitationsContainer() {
                       }`.trim()
                     : inv.student_id
                     ? `Student (${inv.student_id.slice(0, 6)}…)`
-                    : t("invitations.unknownStudent") ?? "Unknown student";
+                    : t("invitations.unknownStudent");
 
                 const when = formatDate(inv.created_at);
 

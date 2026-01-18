@@ -18,6 +18,7 @@ import {
   Languages,
   MessageCircle,
   PenTool,
+  ListChecks,
 } from "lucide-react";
 
 import { toast } from "@/components/ui/sonner";
@@ -30,7 +31,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { RichTextEditor } from "@/components/ui/rich-text-editor";
 import { QuestionsBlock } from "./QuestionsBlock";
-import { CreateSectionData,SectionType } from "@/lib/api/types";
+import { CreateSectionData, SectionType } from "@/lib/api/types";
 import { Section } from "../types";
 import { cn } from "@/lib/utils";
 
@@ -40,6 +41,7 @@ const sectionContentLabelMap: Record<SectionType, string> = {
   speaking: "section.detail.prompt",
   grammar: "section.detail.descriptionRules",
   writing: "section.detail.description",
+  vocabulary: "vocabulary.detail.description",
 };
 
 const sectionTypeConfig: Record<
@@ -70,6 +72,11 @@ const sectionTypeConfig: Record<
     icon: <PenTool className="h-4 w-4" />,
     label: "Writing",
     color: "bg-pink-500/10 text-pink-600 border-pink-500/30",
+  },
+  vocabulary: {
+    icon: <ListChecks className="h-4 w-4" />,
+    label: "Vocabulary",
+    color: "bg-cyan-500/10 text-cyan-600 border-cyan-500/30",
   },
 };
 
@@ -237,7 +244,7 @@ export function SectionDetail() {
               <div
                 className={cn(
                   "flex w-min mt-2 items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium border",
-                  sectionTypeConfig[section?.type].color
+                  sectionTypeConfig[section?.type].color,
                 )}
               >
                 {sectionTypeConfig[section?.type].icon}

@@ -7,11 +7,12 @@ import {
   Languages,
   PenTool,
   ChevronRight,
+  BookMarked,
 } from "lucide-react";
 import type { Unit, Section } from "@/components/lessons/types";
 import { cn } from "@/lib/utils";
 import { useLanguage } from "@/lib/LanguageProvider";
-import { useParams,useNavigate } from "react-router-dom";
+import { useParams, useNavigate } from "react-router-dom";
 
 interface UnitCardProps {
   unit: Unit;
@@ -24,6 +25,7 @@ const sectionTypeIcons: Record<Section["type"], React.ReactNode> = {
   speaking: <MessageCircle className="h-3.5 w-3.5" />,
   grammar: <Languages className="h-3.5 w-3.5" />,
   writing: <PenTool className="h-3.5 w-3.5" />,
+  vocabulary: <BookMarked className="h-3.5 w-3.5" />,
 };
 
 const sectionTypeColors: Record<Section["type"], string> = {
@@ -32,23 +34,27 @@ const sectionTypeColors: Record<Section["type"], string> = {
   speaking: "bg-green-500/10 text-green-600 border-green-500/20",
   grammar: "bg-orange-500/10 text-orange-600 border-orange-500/20",
   writing: "bg-pink-500/10 text-pink-600 border-pink-500/20",
+  vocabulary: "bg-teal-500/10 text-teal-600 border-teal-500/20",
 };
 
 export function UnitCard({ unit, index }: UnitCardProps) {
-    const { id } = useParams<{ id: string }>();
+  const { id } = useParams<{ id: string }>();
   const { t } = useLanguage();
   const navigate = useNavigate();
 
-  const sectionCounts = unit.sections.reduce((acc, section) => {
-    acc[section.type] = (acc[section.type] || 0) + 1;
-    return acc;
-  }, {} as Record<string, number>);
+  const sectionCounts = unit.sections.reduce(
+    (acc, section) => {
+      acc[section.type] = (acc[section.type] || 0) + 1;
+      return acc;
+    },
+    {} as Record<string, number>,
+  );
 
   return (
     <Card
       className={cn(
         "cursor-pointer transition-all duration-200 hover:shadow-card-hover hover:border-primary/20",
-        "animate-fadeIn"
+        "animate-fadeIn",
       )}
       onClick={() => navigate(`/lessons/${id}/units/${unit.id}`)}
     >
@@ -71,7 +77,7 @@ export function UnitCard({ unit, index }: UnitCardProps) {
                   variant="outline"
                   className={cn(
                     "gap-1 text-xs",
-                    sectionTypeColors[type as Section["type"]]
+                    sectionTypeColors[type as Section["type"]],
                   )}
                 >
                   {sectionTypeIcons[type as Section["type"]]}

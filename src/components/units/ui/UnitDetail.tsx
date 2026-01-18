@@ -19,6 +19,7 @@ import {
   GripVertical,
   MoreHorizontal,
   Edit,
+  ListChecks,
 } from "lucide-react";
 import {
   DropdownMenu,
@@ -63,6 +64,11 @@ const sectionTypeConfig: Record<
     label: "Writing",
     color: "bg-pink-500/10 text-pink-600 border-pink-500/30",
   },
+  vocabulary: {
+    icon: <ListChecks className="h-4 w-4" />,
+    label: "Vocabulary",
+    color: "bg-cyan-500/10 text-cyan-600 border-cyan-500/30",
+  },
 };
 
 export function UnitDetail() {
@@ -89,6 +95,7 @@ export function UnitDetail() {
       writing: 0,
       speaking: 0,
       grammar: 0,
+      vocabulary: 0
     };
 
     if (!sections?.length) {
@@ -235,7 +242,7 @@ export function UnitDetail() {
               key={type}
               className={cn(
                 "cursor-pointer transition-all hover:shadow-card-hover",
-                count > 0 && "border-primary/20"
+                count > 0 && "border-primary/20",
               )}
             >
               <CardContent className="p-3 flex items-center gap-3">
@@ -289,7 +296,7 @@ export function UnitDetail() {
                   className={cn(
                     "transition-all hover:shadow-card-hover cursor-default",
                     !(section.id === deletingSection) && "cursor-pointer",
-                    section.id === deletingSection && "opacity-70"
+                    section.id === deletingSection && "opacity-70",
                   )}
                   onClick={() => {
                     navigate(`/units/${unitId}/sections/${section.id}`);
@@ -299,9 +306,9 @@ export function UnitDetail() {
                     <div className="flex items-center gap-4">
                       <GripVertical className="h-5 w-5 text-muted-foreground/50 cursor-grab" />
                       <div
-                        className={cn("p-2 rounded-lg shrink-0", config.color)}
+                        className={cn("p-2 rounded-lg shrink-0", config?.color)}
                       >
-                        {config.icon}
+                        {config?.icon}
                       </div>
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-2">
