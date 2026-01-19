@@ -147,7 +147,9 @@ export function QuestionsBankContainer() {
     isLoading,
     questions,
     duplicate,
+    bulkDuplicate,
     deleteQuestion,
+    bulkDelete,
     stats,
     filters,
     setFilters,
@@ -166,12 +168,22 @@ export function QuestionsBankContainer() {
   const [isQuestionDeleting, setIsQuestionDeleting] = useState(false);
   const [isMultipleQuestionDeleting, setIsMultipleQuestionDeleting] =
     useState(false);
+  const [isMultipleQuestionDuplicating, setIsMultipleQuestionDuplicating] =
+    useState(false);
   const [deletingIds, setDeletingIds] = useState<Set<string>>(new Set());
   const [selectedQuestions, setSelectedQuestions] = useState<Set<string>>(
     () => new Set(),
   );
 
   const isSelected = (id: string) => selectedQuestions.has(id);
+
+  const ids = questions.map((q) => q.id);
+
+  const allSelected =
+    ids.length > 0 && ids.every((id) => selectedQuestions.has(id));
+
+  const someSelected =
+    ids.some((id) => selectedQuestions.has(id)) && !allSelected;
 
   const toggleQuestionSelection = (id: string, checked?: boolean) => {
     setSelectedQuestions((prev) => {
@@ -183,6 +195,21 @@ export function QuestionsBankContainer() {
       else next.delete(id);
 
       return next;
+    });
+  };
+
+  const selectAllQuestions = (checked?: boolean) => {
+    setSelectedQuestions((prev) => {
+      const ids = questions.map((q) => q.id);
+
+      const shouldSelect =
+        typeof checked === "boolean"
+          ? checked
+          : ids.some((id) => !prev.has(id));
+
+      if (!shouldSelect) return new Set();
+
+      return new Set(ids);
     });
   };
 
@@ -268,7 +295,7 @@ export function QuestionsBankContainer() {
     const toastId = toast.loading(t("questionBank.question.deletingMany"));
 
     try {
-      await Promise.all(ids.map((id) => deleteQuestion(id)));
+      await bulkDelete(ids);
 
       setSelectedQuestions(new Set());
       toast.success(t("questionBank.question.deletedMany"), { id: toastId });
@@ -295,6 +322,31 @@ export function QuestionsBankContainer() {
       toast.error(t("questionBank.toast.duplicateError"), {
         id: toastId,
       });
+    }
+  };
+
+  const handleDuplicateSelectedQuestions = async () => {
+    if (selectedQuestions.size === 0) return;
+
+    const ids = Array.from(selectedQuestions);
+
+    setIsMultipleQuestionDuplicating(true);
+
+    const toastId = toast.loading(t("questionBank.question.duplicatingMany"));
+
+    try {
+      await bulkDuplicate(ids);
+
+      setSelectedQuestions(new Set());
+
+      toast.success(t("questionBank.question.duplicatedMany"), { id: toastId });
+    } catch (e) {
+      console.log(e);
+      toast.error(t("questionBank.question.duplicateManyError"), {
+        id: toastId,
+      });
+    } finally {
+      setTimeout(() => setIsMultipleQuestionDuplicating(false), 150);
     }
   };
 
@@ -625,10 +677,15 @@ export function QuestionsBankContainer() {
                       <TableHead className="w-12">
                         <Checkbox
                           checked={
-                            questions.length === questions.length &&
-                            questions.length > 0
+                            allSelected
+                              ? true
+                              : someSelected
+                                ? "indeterminate"
+                                : false
                           }
-                          onCheckedChange={null}
+                          onCheckedChange={(v) =>
+                            selectAllQuestions(v === true)
+                          }
                         />
                       </TableHead>
                       <TableHead>{t("questionBank.table.question")}</TableHead>
@@ -780,8 +837,10 @@ export function QuestionsBankContainer() {
                             <DropdownMenu>
                               <DropdownMenuTrigger
                                 disabled={
-                                  selectedQuestions.has(question.id) &&
-                                  isMultipleQuestionDeleting
+                                  (selectedQuestions.has(question.id) &&
+                                    isMultipleQuestionDeleting) ||
+                                  (selectedQuestions.has(question.id) &&
+                                    isMultipleQuestionDuplicating)
                                 }
                                 asChild
                               >
@@ -835,7 +894,13 @@ export function QuestionsBankContainer() {
                   )}
                 </span>
 
-                <Button size="sm" variant="secondary" className="gap-2">
+                <Button
+                  disabled={isMultipleQuestionDuplicating}
+                  onClick={() => handleDuplicateSelectedQuestions()}
+                  size="sm"
+                  variant="secondary"
+                  className="gap-2"
+                >
                   <Copy className="h-4 w-4" />
                   {t("common.duplicate")}
                 </Button>

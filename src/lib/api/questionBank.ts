@@ -10,6 +10,7 @@ import {
   BulkDeleteQuestionBankData,
   BulkDuplicateQuestionBankData,
   QuestionBankCreateResponse,
+  QuestionBankBulkDuplicateResponse,
 } from "./types";
 
 const BASE = "/teacher/questions_bank";
@@ -79,8 +80,8 @@ export const questionBankApi = {
   // Duplicate multiple questions at once
   bulkDuplicate: (
     data: BulkDuplicateQuestionBankData
-  ): Promise<QuestionBankQuestionResponse[]> =>
-    apiFetch<QuestionBankQuestionResponse[]>(`${BASE}/bulk-duplicate`, {
+  ): Promise<QuestionBankBulkDuplicateResponse> =>
+    apiFetch<QuestionBankBulkDuplicateResponse>(`${BASE}/bulk-duplicate`, {
       method: "POST",
       body: JSON.stringify(data),
     }),

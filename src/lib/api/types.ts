@@ -408,7 +408,7 @@ export interface QuestionBankOptionResponse {
 }
 
 export interface QuestionBankCreatedByProvider {
-  provider: string; // "email" и т.д.
+  provider: string;
   identifier: string;
   verifiedAt: string | null;
 }
@@ -469,6 +469,12 @@ export interface QuestionBankCreateResponse {
   success: boolean;
 }
 
+export interface QuestionBankBulkDuplicateResponse {
+  questions: QuestionBankQuestionResponse[];
+  message: string;
+  success: boolean;
+}
+
 export interface QuestionBankStatsResponse {
   total: number;
 
@@ -521,11 +527,11 @@ export interface UpdateQuestionBankData {
 }
 
 export interface BulkDeleteQuestionBankData {
-  ids: string[];
+  questionIds: string[];
 }
 
 export interface BulkDuplicateQuestionBankData {
-  ids: string[];
+  questionIds: string[];
 }
 
 

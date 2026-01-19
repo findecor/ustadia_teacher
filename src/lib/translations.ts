@@ -207,6 +207,7 @@ export const translations: Record<Language, Record<string, string>> = {
     "common.category": "Category",
     "common.reset": "Reset",
     "common.duplicate": "Duplicate",
+    "common.duplicating": "Duplicating...",
 
     // Student Levels
     "level.beginner": "Beginner",
@@ -478,6 +479,10 @@ export const translations: Record<Language, Record<string, string>> = {
     "questionBank.question.deletedMany": "Questions deleted successfully.",
     "questionBank.question.deleteManyError": "Failed to delete questions.",
     "questionBank.selectedCount": "{count} selected",
+    "questionBank.question.duplicatingMany": "Duplicating questions...",
+    "questionBank.question.duplicatedMany": "Questions duplicated successfully.",
+    "questionBank.question.duplicateManyError": "Failed to duplicate questions.",
+
   },
 
   ru: {
@@ -685,6 +690,7 @@ export const translations: Record<Language, Record<string, string>> = {
     "common.category": "Категория",
     "common.reset": "Сбросить",
     "common.duplicate": "Дублировать",
+    "common.duplicating": "Дублирование...",
 
     // Student Levels
     "level.beginner": "Новичок",
@@ -956,6 +962,10 @@ export const translations: Record<Language, Record<string, string>> = {
     "questionBank.question.deletedMany": "Вопросы успешно удалены.",
     "questionBank.question.deleteManyError": "Ошибка при удалении вопросов.",
     "questionBank.selectedCount": "{count} выбрано",
+    "questionBank.question.duplicatingMany": "Дублирование вопросов...",
+    "questionBank.question.duplicatedMany": "Вопросы успешно продублированы.",
+    "questionBank.question.duplicateManyError": "Ошибка при дублировании вопросов.",
+
   },
 
   uz: {
@@ -1164,6 +1174,7 @@ export const translations: Record<Language, Record<string, string>> = {
     "common.category": "Kategoriya",
     "common.reset": "Tozalash",
     "common.duplicate": "Nusxalash",
+    "common.duplicating": "Nusxalanmoqda...",
 
     // Student Levels
     "level.beginner": "Boshlang'ich",
@@ -1436,6 +1447,9 @@ export const translations: Record<Language, Record<string, string>> = {
     "questionBank.question.deletedMany": "Savollar muvaffaqiyatli o‘chirildi.",
     "questionBank.question.deleteManyError": "Savollarni o‘chirishda xatolik yuz berdi.",
     "questionBank.selectedCount": "{count} ta tanlandi",
+    "questionBank.question.duplicatingMany": "Savollar nusxalanmoqda...",
+    "questionBank.question.duplicatedMany": "Savollar muvaffaqiyatli nusxalandi.",
+    "questionBank.question.duplicateManyError": "Savollarni nusxalashda xatolik yuz berdi.",
   },
 };
 

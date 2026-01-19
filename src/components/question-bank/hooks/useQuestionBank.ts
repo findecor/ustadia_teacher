@@ -169,7 +169,7 @@ export function useQuestionBank({
   const bulkDelete = async (ids: string[]) => {
     if (!ids.length) return;
 
-    await questionBankApi.bulkDelete({ ids });
+    await questionBankApi.bulkDelete({ questionIds: ids });
     setQuestions((prev) => prev.filter((q) => !ids.includes(q.id)));
   };
 
@@ -184,9 +184,9 @@ export function useQuestionBank({
   const bulkDuplicate = async (ids: string[]) => {
     if (!ids.length) return [];
 
-    const created = await questionBankApi.bulkDuplicate({ ids });
-    setQuestions((prev) => [...created, ...prev]);
-    return created;
+    const created = await questionBankApi.bulkDuplicate({ questionIds: ids });
+    setQuestions((prev) => [...created.questions, ...prev]);
+    return created.questions;
   };
 
   // TAGS
