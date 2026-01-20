@@ -140,6 +140,7 @@ export function useQuestionBank({
     setQuestions((prev) => [question, ...prev]);
 
     loadStats()
+
     return question;
   };
 
@@ -171,12 +172,16 @@ export function useQuestionBank({
 
     await questionBankApi.bulkDelete({ questionIds: ids });
     setQuestions((prev) => prev.filter((q) => !ids.includes(q.id)));
+
+    loadStats()
   };
 
   // DUPLICATE ONE
   const duplicate = async (id: string) => {
     const created = await questionBankApi.duplicate(id);
     setQuestions((prev) => [created.question, ...prev]);
+
+    loadStats()
     return created.question;
   };
 
@@ -186,6 +191,8 @@ export function useQuestionBank({
 
     const created = await questionBankApi.bulkDuplicate({ questionIds: ids });
     setQuestions((prev) => [...created.questions, ...prev]);
+
+    loadStats()
     return created.questions;
   };
 

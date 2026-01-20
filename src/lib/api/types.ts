@@ -571,3 +571,169 @@ export interface QuestionBankCategoryStatsResponse {
   categoryId: string;
   questionsCount: number;
 }
+
+// ASSIGNMENTS
+
+export type AssignmentStatus = "draft" | "active" | "closed";
+
+export interface GetAssignmentsParams {
+  page?: number;
+  limit?: number;
+  search?: string;
+  status?: AssignmentStatus;
+}
+
+export interface CreateAssignmentData {
+  title: string;
+  description?: string;
+
+  deadline?: string;
+  time_limit?: number;
+  status?: AssignmentStatus;
+}
+
+export interface UpdateAssignmentData {
+  title: string;
+  description?: string;
+
+  deadline?: string;
+  time_limit?: number;
+  status?: AssignmentStatus;
+}
+
+export interface AssignmentResponse {
+  id: string;
+
+  title: string;
+  description?: string | null;
+
+  status?: string;
+  time_limit?: number;
+  deadline?: string;
+
+  teacher_id?: string;
+
+  created_at?: string;
+  updated_at?: string;
+
+  completedStudents?: number;
+  totalStudents?: number;
+  totalSections?: number;
+}
+
+export interface AssignmentsWithStatsResponse {
+  items: AssignmentResponse[];
+  total: number;
+  active: number;
+  page: number;
+  limit: number;
+  totalPages: number;
+}
+
+// ASSIGNMENT SECTIONS
+
+export interface CreateAssignmentSectionData {
+  title: string;
+  type: SectionType;
+  content?: string;
+  audio_file_id?: string;
+  order_index: number;
+}
+
+export interface AssignmentSectionResponse {
+  id: string;
+
+  assignment_id: string;
+  unit_id?: string; 
+  teacher_id?: string | null;
+
+  // content
+  type: SectionType;
+  title: string;
+  topic?: string | null;
+  content: string;
+
+  // media
+  audio_file_id?: string | null;
+
+  // writing-specific
+  writing_type?: string | null; 
+  min_word_count?: number | null;
+  max_word_count?: number | null;
+
+  // settings
+  time_limit?: number | null;
+
+  // ordering
+  order_index: number;
+
+  // meta
+  created_at?: string;
+  updated_at?: string;
+}
+
+export interface AssignmentSectionListResponse {
+  items: AssignmentSectionResponse[];
+  total: number;
+  limit: number;
+  page: number;
+  totalPages: number;
+}
+
+// ASSIGNMENT QUESTIONS
+
+export interface AssignmentQuestionListResponse {
+  items: AssignmentQuestionResponse[];
+  total: number;
+  limit: number;
+  page: number;
+  totalPages: number;
+}
+
+export interface AssignmentQuestionResponse {
+  id: string;
+  title: string;
+  description: string;
+  xp: number;
+  type: QuestionType;
+  difficulty: QuestionDifficulty;
+  order_index: number;
+}
+
+export interface CreateAssignmentQuestionData {
+  title: string;
+  description: string;
+  xp: number;
+  type: QuestionType;
+  difficulty: QuestionDifficulty;
+}
+
+export interface UpdateAssignmentQuestionData {
+  title: string;
+  description: string;
+  xp: number;
+  type: QuestionType;
+  difficulty: QuestionDifficulty;
+}
+
+// ASSIGNMENT ANSWERS
+
+export interface AssignmentAnswerResponse {
+  id: string;
+  question_id: string;
+  answer_text: string;
+  is_correct: boolean;
+  order_index: number;
+}
+
+export interface CreateAssignmentAnswerData {
+  answer_text: string;
+  is_correct: boolean;
+  order_index: number;
+}
+
+export interface UpdateAssignmentAnswerData {
+  answer_text: string;
+  is_correct: boolean;
+  order_index: number;
+}

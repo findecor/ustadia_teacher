@@ -10,8 +10,12 @@ export * from "./classes"
 export * from "./teacherStudents"
 export * from "./questionBank"
 export * from "./questionBankCategory"
+export * from "./assignments"
+export * from "./assignmentSections"
+export * from "./assignmentQuestions"
+export * from "./assignmentAnswers"
 
-export function qs(params?: Record<string, unknown>) {
+export function qs<T extends Record<string, unknown>>(params?: T) {
   if (!params) return "";
 
   const sp = new URLSearchParams();
@@ -22,7 +26,7 @@ export function qs(params?: Record<string, unknown>) {
     if (Array.isArray(v)) {
       v.forEach((item) => {
         if (item === undefined || item === null || item === "") return;
-        sp.append(k, String(item)); // tags=a&tags=b
+        sp.append(k, String(item));
       });
       return;
     }
@@ -33,3 +37,4 @@ export function qs(params?: Record<string, unknown>) {
   const s = sp.toString();
   return s ? `?${s}` : "";
 }
+

@@ -24,7 +24,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { CreateAssignmentDialog } from "@/components/assignments/CreateAssignmentDialog";
+import { CreateAssignmentDialog } from "@/components/assignments/ui/CreateAssignmentDialog";
 import { AssignmentDetail } from "@/components/assignments/AssignmentDetail";
 
 // Question types for sections

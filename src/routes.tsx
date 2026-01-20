@@ -10,8 +10,9 @@ import LessonPage from "./pages/lessons/Lesson.page";
 import UnitPage from "./pages/lessons/units/Unit.page";
 import SectionPage from "./pages/units/sections/Section.page";
 import QuestionsBankPage from "./pages/questionsBank/QuestionsBank";
-import QuestionsBank from "./pages/QuestionsBank";
-import Assignments from "./pages/Assignments";
+import AssignmentsPage from "./pages/assigments/Assignments.page";
+import AssignmentPage from "./pages/assigments/Assignment.page";
+import AssignmentSectionPage from "./pages/assigments/sections/Section.page";
 import Reports from "./pages/Reports";
 import AIResearch from "./pages/AIResearch";
 import TeacherProfile from "./pages/TeacherProfile";
@@ -101,7 +102,23 @@ const routes: RouteObject[] = [
     path: "/assignments",
     element: (
       <ProtectedRoute>
-        <Assignments />
+        <AssignmentsPage />
+      </ProtectedRoute>
+    ),
+  },
+  {
+    path: "/assignments/:id",
+    element: (
+      <ProtectedRoute>
+        <AssignmentPage />
+      </ProtectedRoute>
+    ),
+  },
+    {
+    path: "/assignments/:assignmentId/sections/:sectionId",
+    element: (
+      <ProtectedRoute>
+        <AssignmentSectionPage />
       </ProtectedRoute>
     ),
   },
