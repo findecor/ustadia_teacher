@@ -19,6 +19,20 @@ export interface LessonResponse {
   isPublished: boolean;
 }
 
+export interface ClassLessonResponse {
+  id: string;
+  teacher_id: string;
+  name: string;
+  description: string;
+  order_index: number;
+  isPublic: boolean;
+  isPublished: boolean;
+  image_id: string | null;
+  created_at: string;
+  updated_at: string;
+  teacher: TeacherResponse;
+}
+
 export interface GetLessonsParams {
   page?: number;
   limit?: number;
@@ -182,11 +196,12 @@ export interface ClassResponse {
   id: string;
   name: string;
   level: string;
-  createdAt: string;
+  created_at: string;
   studentCount?: number;
   color: string;
   description: string;
   students?: StudentResponse[];
+  lessons?: ClassLessonResponse[];
   teacher: TeacherResponse;
 }
 

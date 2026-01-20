@@ -68,17 +68,41 @@ export const classesApi = {
       method: "DELETE",
     }),
 
-  // Update student level or move to another class
-  updateStudent: (
-    classId: string,
-    studentId: string,
-    data: UpdateStudentClassData
-  ): Promise<void> =>
-    apiFetch<void>(
-      `${BASE}/${classId}/students/${studentId}`,
-      {
-        method: "PATCH",
-        body: JSON.stringify(data),
-      }
-    ),
-};
+   // Update student level or move to another class
+   updateStudent: (
+     classId: string,
+     studentId: string,
+     data: UpdateStudentClassData
+   ): Promise<void> =>
+     apiFetch<void>(
+       `${BASE}/${classId}/students/${studentId}`,
+       {
+         method: "PATCH",
+         body: JSON.stringify(data),
+       }
+     ),
+
+   // Attach lesson to class
+   attachLesson: (
+     classId: string,
+     lessonId: string
+   ): Promise<void> =>
+     apiFetch<void>(
+       `${BASE}/${classId}/lessons/${lessonId}`,
+       {
+         method: "PATCH",
+       }
+     ),
+
+   // Detach lesson from class
+   detachLesson: (
+     classId: string,
+     lessonId: string
+   ): Promise<void> =>
+     apiFetch<void>(
+       `${BASE}/${classId}/lessons/${lessonId}`,
+       {
+         method: "DELETE",
+       }
+     ),
+ };

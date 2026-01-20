@@ -109,7 +109,7 @@ export function LessonDetail() {
         <Button
           variant="ghost"
           size="icon"
-          onClick={() => navigate("/lessons")}
+          onClick={() => navigate(-1)}
           className="mt-1"
         >
           <ArrowLeft className="h-5 w-5" />
@@ -133,7 +133,7 @@ export function LessonDetail() {
           <Button
             variant="ghost"
             size="icon"
-            onClick={() => navigate("/lessons")}
+            onClick={() => navigate(-1)}
             className="mt-1"
           >
             <ArrowLeft className="h-5 w-5" />

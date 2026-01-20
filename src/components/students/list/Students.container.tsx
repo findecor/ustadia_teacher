@@ -48,6 +48,7 @@ import {
   Pencil,
   Trash2,
   Send,
+  Eye,
 } from "lucide-react";
 import { toast } from "@/components/ui/sonner";
 
@@ -97,13 +98,13 @@ export function StudentsContainer() {
   >("");
   const [isDeleting, setIsDeleting] = useState(false);
   const [changingStudents, setChangingStudents] = useState<Set<string>>(
-    () => new Set()
+    () => new Set(),
   );
   const isChangingClass = (studentId: string) =>
     changingStudents.has(studentId);
 
   const [expandedClasses, setExpandedClasses] = useState<Set<string>>(
-    new Set()
+    new Set(),
   );
 
   const [filters, setFilters] = useState<StudentsFilters>({
@@ -122,7 +123,7 @@ export function StudentsContainer() {
 
   const updateFilter = <K extends keyof StudentsFilters>(
     key: K,
-    value: StudentsFilters[K]
+    value: StudentsFilters[K],
   ) => {
     setFilters((prev) => ({
       ...prev,
@@ -222,7 +223,7 @@ export function StudentsContainer() {
       toast.success(t("class.deleted"), {
         description: t("class.deleted.desc").replace(
           "{name}",
-          classToDelete.name
+          classToDelete.name,
         ),
       });
       setClassToDelete(null);
@@ -247,7 +248,7 @@ export function StudentsContainer() {
           mode: "edit";
           id: string;
           data: UpdateClassData;
-        }
+        },
   ) => {
     if (payload.mode === "create") {
       await createClass(payload.data);
@@ -262,7 +263,7 @@ export function StudentsContainer() {
   const handleChangeStudentClass = async (
     student: StudentResponse,
     nextClassId: string,
-    prevClassId: string
+    prevClassId: string,
   ) => {
     if (!nextClassId || prevClassId === nextClassId) return;
 
@@ -461,11 +462,24 @@ export function StudentsContainer() {
                             <span className="text-sm font-medium">
                               {t("students.studentCount").replace(
                                 "{count}",
-                                String(cls.studentsCount || 0)
+                                String(cls.studentsCount || 0),
                               )}
                             </span>
                           </div>
                           <div className="flex items-center gap-1">
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              className="h-8 w-8"
+                              onClick={(e) => {
+                                e.preventDefault();
+                                e.stopPropagation();
+
+                                navigate(`/classes/${cls.id}`);
+                              }}
+                            >
+                              <Eye className="h-4 w-4" />
+                            </Button>
                             <Button
                               variant="ghost"
                               size="icon"
@@ -578,7 +592,7 @@ export function StudentsContainer() {
                                       handleChangeStudentClass(
                                         student,
                                         value,
-                                        cls.id
+                                        cls.id,
                                       )
                                     }
                                   >

@@ -25,6 +25,8 @@ import Login from "./pages/Login";
 import ForgotPassword from "./pages/ForgotPassword";
 import ResetPassword from "./pages/ResetPassword";
 
+import ClassDetailPage from "./pages/classes/ClassDetail.page";
+
 const routes: RouteObject[] = [
   {
     path: "/",
@@ -146,14 +148,22 @@ const routes: RouteObject[] = [
       </ProtectedRoute>
     ),
   },
-  {
-    path: "/practice",
-    element: (
-      <ProtectedRoute>
-        <Practice />
-      </ProtectedRoute>
-    ),
-  },
+   {
+     path: "/practice",
+     element: (
+       <ProtectedRoute>
+         <Practice />
+       </ProtectedRoute>
+     ),
+   },
+   {
+     path: "/classes/:classId",
+     element: (
+       <ProtectedRoute>
+         <ClassDetailPage />
+       </ProtectedRoute>
+     ),
+   },
 
   // Authentication routes
   { path: "/auth/register", element: <Register /> },
